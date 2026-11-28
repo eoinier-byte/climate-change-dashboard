@@ -57,9 +57,9 @@ describe('colour ramps', () => {
   });
 
   it('keeps the scenario colours (green, amber, red) out of the rainfall ramp', () => {
-    expect(PRECIPITATION_RAMP).not.toContain('#2e7d32');
-    expect(PRECIPITATION_RAMP).not.toContain('#b45309');
-    expect(PRECIPITATION_RAMP).not.toContain('#c62828');
+    expect(PRECIPITATION_RAMP).not.toContain('#5cc8a0');
+    expect(PRECIPITATION_RAMP).not.toContain('#f2b14c');
+    expect(PRECIPITATION_RAMP).not.toContain('#ff7a6e');
   });
 });
 

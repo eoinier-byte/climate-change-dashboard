@@ -1,7 +1,6 @@
 // The Compare section (home page and /compare). Two ways to compare, chosen at the top:
-//   - one county, up to seven things at once: the 1976-2005 baseline and each scenario at mid-century and at the
-//     end of the century, or
-//   - two counties under one scenario and one period.
+//   - one county, up to four things at once: the 1976-2005 baseline and each scenario at the end of the century, or
+//   - two counties under one scenario, at the end of the century.
 // It shows the headline, a few highlights (the warmest and wettest season, the most warming, whether warming
 // and rainfall go together), two dot charts of how each season changes, a scatterplot of temperature against
 // rainfall with a point for every season, and a table with all the numbers. The sums are in explorerData.js.
@@ -9,13 +8,13 @@
 import { useId, useState } from 'react';
 import { COUNTIES } from '../data/counties';
 import { useProjectionRows } from '../hooks/useCompareData';
-import useExplorerView, { COUNTY_PERIODS, MODES } from '../hooks/useExplorerView';
+import useExplorerView, { MODES } from '../hooks/useExplorerView';
 import { ALL_SCENARIOS, SCENARIO_COLORS, SCENARIO_LABELS, SCENARIO_PLAIN_NAMES } from '../styles/scenarioColors';
 import ErrorMessage from './ErrorMessage';
 import Loading from './Loading';
 import {
   COMBOS,
-  PERIOD_NAMES,
+  END_PERIOD_NAME,
   SEASONS,
   SEASON_LETTERS,
   SEASON_NAMES,
@@ -53,9 +52,9 @@ function CountySelect({ label, value, onChange }) {
   );
 }
 
-// A little ring (mid-century) or disc (end of century) in the colour of an item, for keys and tick boxes
+// A little disc in the colour of an item, for keys and tick boxes
 function Marker({ item }) {
-  return <span className="explorer__marker" style={{ borderColor: item.colour, backgroundColor: item.fill }} aria-hidden="true" />;
+  return <span className="explorer__marker" style={{ borderColor: item.colour, backgroundColor: item.colour }} aria-hidden="true" />;
 }
 
 // One chart of how each season changes: a row for each season, a dot for each item, on one scale with a line at 0
@@ -81,7 +80,7 @@ function ChangePanel({ title, subtitle, panel, items }) {
               <span
                 key={dot.item.key}
                 className="explorer__dot"
-                style={{ left: `${dot.left}%`, borderColor: dot.item.colour, backgroundColor: dot.item.fill }}
+                style={{ left: `${dot.left}%`, borderColor: dot.item.colour, backgroundColor: dot.item.colour }}
                 title={dot.text}
                 role="img"
                 aria-label={dot.text}
@@ -164,8 +163,8 @@ function Scatter({ scatter, items, season, onSeason }) {
                 left: `${point.left}%`,
                 top: `${point.top}%`,
                 borderColor: point.item.colour,
-                backgroundColor: point.item.fill,
-                color: point.item.fill === '#ffffff' ? point.item.colour : '#ffffff',
+                backgroundColor: point.item.colour,
+                color: '#0a1216',
                 opacity: season && season !== point.season ? 0.15 : 1,
                 zIndex: hoverId === point.id ? 4 : 2,
               }}
@@ -254,7 +253,6 @@ export default function CompareExplorer({ prefix = '' }) {
     mode: view.mode,
     combos: view.combos,
     scenario: view.scenario,
-    period: view.period,
     nameFirst: names.first,
     nameSecond: names.second,
   });
@@ -280,10 +278,9 @@ export default function CompareExplorer({ prefix = '' }) {
         rowsByWho,
         countyNames: names,
         scenario: view.scenario,
-        period: view.period,
         sameCounty: view.county === view.county2,
       });
-      const subtitle = counties ? `${SCENARIO_LABELS[view.scenario]}, ${PERIOD_NAMES[view.period]}` : 'change from 1976–2005';
+      const subtitle = counties ? `${SCENARIO_LABELS[view.scenario]}, ${END_PERIOD_NAME}` : 'change from 1976–2005';
       body = (
         <>
           {headline && <h3 className="explorer__headline">{headline}</h3>}
@@ -325,35 +322,24 @@ export default function CompareExplorer({ prefix = '' }) {
         {counties && <CountySelect label="Second county" value={view.county2} onChange={view.setSecondCounty} />}
 
         {counties ? (
-          <>
-            <fieldset className="explorer__mode">
-              <legend>Scenario</legend>
-              {ALL_SCENARIOS.map((scenario) => (
-                <label key={scenario}>
-                  <input
-                    type="radio"
-                    name={`${prefix}compare-scenario`}
-                    checked={view.scenario === scenario}
-                    onChange={() => view.setScenario(scenario)}
-                  />
-                  <span className="explorer__swatch" style={{ backgroundColor: SCENARIO_COLORS[scenario] }} aria-hidden="true" />
-                  {SCENARIO_LABELS[scenario]}: {SCENARIO_PLAIN_NAMES[scenario]}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="explorer__mode">
-              <legend>Period</legend>
-              {COUNTY_PERIODS.map((period) => (
-                <label key={period}>
-                  <input type="radio" name={`${prefix}compare-period`} checked={view.period === period} onChange={() => view.setPeriod(period)} />
-                  {period === COUNTY_PERIODS[0] ? 'Mid-century' : 'End of century'} ({period.replace('-', '–')})
-                </label>
-              ))}
-            </fieldset>
-          </>
+          <fieldset className="explorer__mode">
+            <legend>Scenario</legend>
+            {ALL_SCENARIOS.map((scenario) => (
+              <label key={scenario}>
+                <input
+                  type="radio"
+                  name={`${prefix}compare-scenario`}
+                  checked={view.scenario === scenario}
+                  onChange={() => view.setScenario(scenario)}
+                />
+                <span className="explorer__swatch" style={{ backgroundColor: SCENARIO_COLORS[scenario] }} aria-hidden="true" />
+                {SCENARIO_LABELS[scenario]}: {SCENARIO_PLAIN_NAMES[scenario]}
+              </label>
+            ))}
+          </fieldset>
         ) : (
           <fieldset className="explorer__combos">
-            <legend>What to compare (tick up to seven)</legend>
+            <legend>What to compare (tick up to four)</legend>
             {COMBOS.map((combo) => {
               const [item] = buildItems({ mode: 'scenarios', combos: [combo.key] });
               return (
@@ -363,7 +349,7 @@ export default function CompareExplorer({ prefix = '' }) {
                 </label>
               );
             })}
-            <span className="explorer__hint">Hollow rings are mid-century (2021–2050), solid dots the end of the century (2071–2100).</span>
+            <span className="explorer__hint">Each scenario is shown for the end of the century (2071–2100).</span>
           </fieldset>
         )}
       </div>

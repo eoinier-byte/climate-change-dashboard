@@ -10,8 +10,8 @@ import { ROUTES, countyPath } from '../routes';
 
 // [link text, where it goes, heading of the page it opens]
 const links = [
-  ['Map', ROUTES.home, /climate projections/i],
-  ['Flooding', ROUTES.seaLevel, 'Flooding'],
+  ['Map', ROUTES.home, /three futures for Ireland/i],
+  ['Flooding', ROUTES.seaLevel, 'Flooding in Clare'],
   ['About', ROUTES.about, 'About'],
   ['Login', ROUTES.login, 'Log in'],
 ];

@@ -5,6 +5,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ChatPanel from './ChatPanel';
+import AskBoreas from './AskBoreas';
 import { ApiError, sendChat } from '../services/api';
 import { currentLocation, renderWithRouter } from '../test/renderWithRouter';
 
@@ -56,6 +57,38 @@ describe('ChatPanel', () => {
     const slot = document.getElementById('chat-panel-root');
     expect(slot.hidden).toBe(true);
     expect(slot.childElementCount).toBe(0);
+  });
+
+  it('opens and sends a question picked on the "Ask Boreas about" card, like a typed one', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(
+      <>
+        <AskBoreas countyName="Cork" coastal />
+        <ChatPanel />
+      </>,
+      { url: '/county/cork' },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Is Cork getting wetter?' }));
+
+    expect(document.getElementById('chat-panel-root').hidden).toBe(false);
+    expect(sendChat).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendChat).mock.calls[0][0]).toEqual([{ role: 'user', content: 'Is Cork getting wetter?' }]);
+    expect(vi.mocked(sendChat).mock.calls[0][1]).toEqual({ county: 'cork' });
+  });
+
+  it('offers questions to start with on a county page, and counts the characters typed', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<ChatPanel />, { url: '/county/cork' });
+    await user.click(screen.getByRole('button', { name: 'Ask Boreas' }));
+    expect(screen.getByText("The north wind, reading this site's data")).toBeTruthy();
+
+    await user.type(screen.getByLabelText('Your question'), 'Rain?');
+    expect(screen.getByText('5 / 500')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'How much will the sea rise in Cork?' }));
+    expect(vi.mocked(sendChat).mock.calls[0][0]).toEqual([{ role: 'user', content: 'How much will the sea rise in Cork?' }]);
+    expect(screen.queryByRole('group', { name: 'Try asking' })).toBeNull();
   });
 
   it('opens with the county name on a county page, and closes with × or Escape', async () => {

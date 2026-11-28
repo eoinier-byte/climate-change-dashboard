@@ -60,7 +60,7 @@ export default function ImpactsBlock({ slug, scenarios, period, baselinePeriod }
     <div className="impacts">
       {/* Says which period and baseline the numbers are for (the scenario is on every line) */}
       <p className="impacts__intro">
-        What the projections mean day to day in {period}, compared with the {baselinePeriod} average.
+        Everyday measures by {period}, in each future you ticked, compared with the {baselinePeriod} average.
       </p>
 
       <div className="impacts__grid">

@@ -47,5 +47,15 @@ export function buildShapes(featureCollection) {
   return { shapes, viewBox: `0 0 ${width} ${height}` };
 }
 
+// The viewBox that frames one county's path (the "d" made by buildShapes), so it can be drawn on its own
+export function shapeViewBox(d) {
+  const numbers = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  if (numbers.length < 2) return '0 0 1 1';
+  const xs = numbers.filter((_, index) => index % 2 === 0);
+  const ys = numbers.filter((_, index) => index % 2 === 1);
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return `${x} ${y} ${Math.max(...xs) - x} ${Math.max(...ys) - y}`;
+}
+
 // Built once, when the file is first loaded
 export const { shapes: COUNTY_SHAPES, viewBox: COUNTY_VIEW_BOX } = buildShapes(boundaries);

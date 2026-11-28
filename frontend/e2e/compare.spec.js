@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 test.describe('the Compare section', () => {
   test('opens on Cork, compared with the baseline, with a chart point for each season', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Compare', exact: true }).click(); // Compare opens in a pop-up
 
     // The Compare section is a region of the home page, named by its "Compare" heading
     const compare = page.getByRole('region', { name: 'Compare' });
@@ -21,6 +22,7 @@ test.describe('the Compare section', () => {
 
   test('unticking a scenario removes it from the charts and writes the choice to the address', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Compare', exact: true }).click(); // Compare opens in a pop-up
     const compare = page.getByRole('region', { name: 'Compare' });
     await expect(compare.getByText('Warmest season')).toBeVisible();
 
@@ -41,6 +43,7 @@ test.describe('the Compare section', () => {
 
   test('shows every number in a table', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Compare', exact: true }).click(); // Compare opens in a pop-up
     const compare = page.getByRole('region', { name: 'Compare' });
     await expect(compare.getByText('Warmest season')).toBeVisible();
 

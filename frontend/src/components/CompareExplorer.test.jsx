@@ -33,7 +33,10 @@ describe('CompareExplorer', () => {
     for (const name of ['Baseline', 'RCP2.6 · end', 'RCP4.5 · end', 'RCP8.5 · end']) {
       expect(screen.getByRole('checkbox', { name }).checked).toBe(true);
     }
-    expect(screen.getByRole('checkbox', { name: 'RCP8.5 · mid' }).checked).toBe(false);
+    // Only these four: there are no mid-century choices
+    const choices = within(screen.getByRole('group', { name: 'What to compare (tick up to four)' })).getAllByRole('checkbox');
+    expect(choices).toHaveLength(4);
+    expect(screen.queryByRole('checkbox', { name: /· mid/ })).toBeNull();
   });
 
   it('shows the warmest and wettest season', async () => {
@@ -119,7 +122,7 @@ describe('CompareExplorer', () => {
   it('does not ask again for the same county when only the choices change', async () => {
     open();
     await screen.findByText('Warmest season');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'RCP4.5 · mid' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'RCP4.5 · end' }));
     expect(api.getProjections).toHaveBeenCalledTimes(1);
   });
 
@@ -142,7 +145,7 @@ describe('CompareExplorer', () => {
       api.getProjections.mockImplementation(async ({ county }) => (county === 'kerry' ? kerryRows() : (await import('../mocks/countyRows')).mockCorkRows));
     });
 
-    it('shows both counties under one scenario and period, and how much more one warms', async () => {
+    it('shows both counties under one scenario at the end of the century, and how much more one warms', async () => {
       open('/compare?mode=counties&county=cork&county2=kerry');
       await screen.findByText(/Under RCP8.5, by end of century \(2071–2100\), Kerry warms 0.40 °C more than Cork\./);
       expect(api.getProjections).toHaveBeenCalledTimes(2);
@@ -150,13 +153,18 @@ describe('CompareExplorer', () => {
       expect(screen.getByRole('radio', { name: /RCP8.5: If nothing is done/ }).checked).toBe(true);
     });
 
-    it('changes the scenario and period, and writes them to the address', async () => {
+    it('changes the scenario, writes it to the address, and offers no choice of period', async () => {
       open('/compare?mode=counties&county=cork&county2=kerry');
       await screen.findByText('Warmest season');
       fireEvent.click(screen.getByRole('radio', { name: /RCP4.5: Middle path/ }));
       expect(currentLocation()).toContain('rcp=45');
-      fireEvent.click(screen.getByRole('radio', { name: /Mid-century/ }));
-      expect(currentLocation()).toContain('period=2021-2050');
+      expect(screen.queryByRole('group', { name: 'Period' })).toBeNull();
+      expect(screen.queryByRole('radio', { name: /century/ })).toBeNull();
+    });
+
+    it('still compares at the end of the century when an old link asks for mid-century', async () => {
+      open('/compare?mode=counties&county=cork&county2=kerry&period=2021-2050');
+      expect(await screen.findByText(/Under RCP8.5, by end of century \(2071–2100\), Kerry warms/)).toBeTruthy();
     });
 
     it('switches between the two ways of comparing', async () => {

@@ -2,16 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import { STRIPE_RAMP, buildStripes, stripeColor } from './stripeColors';
 import { buildSeries } from './countyChartData';
+import { mixColours } from './warmRamp';
 import { mockCorkRows } from '../mocks/countyRows';
 
 describe('stripeColor', () => {
-  it('gives the coolest value the first blue and the warmest the last red', () => {
+  it('gives the coolest value the first colour and the warmest the last', () => {
     expect(stripeColor(9.8, 9.8, 12.5)).toBe(STRIPE_RAMP[0]);
     expect(stripeColor(12.5, 9.8, 12.5)).toBe(STRIPE_RAMP[STRIPE_RAMP.length - 1]);
   });
 
   it('gives the value halfway between them the middle colour', () => {
-    expect(stripeColor(1, 0, 2)).toBe(STRIPE_RAMP[3]);
+    // Six colours, so halfway is between the third and the fourth
+    expect(stripeColor(1, 0, 2)).toBe(mixColours(STRIPE_RAMP[2], STRIPE_RAMP[3], 0.5));
   });
 
   it('mixes the two nearest colours for values in between', () => {
@@ -26,7 +28,7 @@ describe('stripeColor', () => {
   });
 
   it('uses the middle colour when every value is the same', () => {
-    expect(stripeColor(10, 10, 10)).toBe(STRIPE_RAMP[3]);
+    expect(stripeColor(10, 10, 10)).toBe(mixColours(STRIPE_RAMP[2], STRIPE_RAMP[3], 0.5));
   });
 });
 
@@ -45,7 +47,7 @@ describe('buildStripes', () => {
     expect(rcp85.stripes.map((stripe) => stripe.text)).toEqual(['9.8 °C', '10.7 °C', '12.5 °C']);
   });
 
-  it('colours the baseline blue and the warmest value red', () => {
+  it('colours the baseline with the first colour and the warmest value with the last', () => {
     const rcp85 = buildStripes(series, ['rcp85']).rows[0];
     expect(rcp85.stripes[0].color).toBe(STRIPE_RAMP[0]);
     expect(rcp85.stripes[2].color).toBe(STRIPE_RAMP[STRIPE_RAMP.length - 1]);

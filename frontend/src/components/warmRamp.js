@@ -1,10 +1,10 @@
-// The colours of the home page maps and the warming stripes: pale orange for the coolest value to dark red
-// for the warmest, blended smoothly. No React here, so it is easy to test.
+// The colours of the home page maps: deep purple for the coolest value to pale yellow for the warmest, blended
+// smoothly. Warmer is brighter, so the hottest counties glow on the dark page. No React here, so it is easy to test.
 // Red here means "warmer", not a scenario: the scenario colours (green, amber, red) are only used for scenarios.
 // Colour is never the only way to read a value: the legend gives the numbers at both ends, and every county's
 // value is in its tooltip and its screen reader label.
 
-export const WARM_RAMP = ['#fff4e0', '#fdd49e', '#fc9b5f', '#e5562f', '#b51f24', '#6b0d17'];
+export const WARM_RAMP = ['#3a1c5c', '#a8325e', '#da5440', '#f58a2c', '#f9c74f', '#fcf3a6'];
 
 // "#fdd49e" -> [253, 212, 158]
 function toRgb(hex) {

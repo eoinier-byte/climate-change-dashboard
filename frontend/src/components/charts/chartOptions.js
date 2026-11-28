@@ -6,12 +6,31 @@ import { Chart as ChartJS } from 'chart.js';
 // Chart.js draws on a <canvas>, which can't read CSS variables,
 // so these copy theme.css. Keep them the same as --font-body and --color-text-muted.
 // theme.test.js checks they match, so the test fails if one is changed without the other.
-export const FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-export const TEXT_COLOR = '#4a5a53';
+export const FONT_FAMILY = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+export const TEXT_COLOR = '#9ab0b6';
+// Grid lines (--color-border), tooltip box (--color-raised, --color-border-strong) and its text (--color-text)
+const GRID_COLOR = '#1f333b';
+const TOOLTIP_BG = '#14232a';
+const TOOLTIP_BORDER = '#2b4550';
+const TOOLTIP_TEXT = '#e7eff1';
 
-// Set once for every chart: the site's font, and muted text for axes and legends
+// Set once for every chart: the site's font, muted text for axes and legends, and dark grid lines and tooltips
 ChartJS.defaults.font.family = FONT_FAMILY;
 ChartJS.defaults.color = TEXT_COLOR;
+ChartJS.defaults.borderColor = GRID_COLOR;
+
+// Dark tooltips for every chart. The check is there because the tests use a stand-in
+// for Chart.js that has no tooltip settings, so there is nothing to change there.
+const tooltipDefaults = ChartJS.defaults.plugins?.tooltip;
+if (tooltipDefaults) {
+  Object.assign(tooltipDefaults, {
+    backgroundColor: TOOLTIP_BG,
+    borderColor: TOOLTIP_BORDER,
+    borderWidth: 1,
+    titleColor: TOOLTIP_TEXT,
+    bodyColor: TOOLTIP_TEXT,
+  });
+}
 
 // Writes a number with its unit, the same way everywhere:
 // "%" sits next to the number ("+5.2%"); other units get a space ("10.53 °C", "42.70 cm").

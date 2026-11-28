@@ -19,8 +19,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path={ROUTES.home} element={<Home />} />
         <Route path={ROUTES.county} element={<CountyDashboard />} />
-        {/* The Compare page moved into the home page. Old links to /compare go to the home page. */}
-        <Route path="/compare" element={<Navigate to={ROUTES.home} replace />} />
+        {/* Compare is a window on the home page. Old links to /compare open it. */}
+        <Route path="/compare" element={<Navigate to={`${ROUTES.home}?compare=1`} replace />} />
         <Route path={ROUTES.seaLevel} element={<SeaLevel />} />
         <Route path={ROUTES.about} element={<About />} />
         <Route path={ROUTES.login} element={<Login />} />

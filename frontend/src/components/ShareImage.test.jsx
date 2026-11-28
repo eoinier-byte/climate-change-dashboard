@@ -67,7 +67,7 @@ describe('ShareImage', () => {
     await screen.findByText('Image downloaded.');
 
     const options = toPng.mock.calls[0][1];
-    expect(options.backgroundColor).toBe('#ffffff');
+    expect(options.backgroundColor).toBe('#0a1216');
     expect(options.pixelRatio).toBe(2);
 
     const screenOnly = document.createElement('div');

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import Home from './Home';
@@ -20,7 +20,7 @@ function renderHome() {
 describe('home page', () => {
   it('has a title and says projections, not forecasts', () => {
     renderHome();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/climate projections/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
     expect(screen.getByText(/not forecasts/i)).toBeTruthy();
   });
 
@@ -41,15 +41,20 @@ describe('home page', () => {
   it('has a Compare section under the maps, with its own settings in the address', () => {
     renderHome();
     const section = screen.getByRole('region', { name: 'Compare' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(within(section).getByRole('button', { name: 'Compare' }));
     expect(within(section).getByRole('radio', { name: 'One county, several scenarios' })).toBeTruthy();
     expect(within(section).getByRole('radio', { name: 'Two counties, one scenario' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close compare' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('links to all 26 county dashboards', () => {
     renderHome();
-    const list = screen.getByRole('heading', { name: 'Or choose a county' }).parentElement;
+    const list = screen.getByRole('region', { name: 'All 26 counties' });
     const links = within(list).getAllByRole('link');
     expect(links).toHaveLength(26);
-    expect(within(list).getByRole('link', { name: 'Cork' }).getAttribute('href')).toBe('/county/cork');
+    expect(within(list).getByRole('link', { name: /Cork/ }).getAttribute('href')).toBe('/county/cork');
+    expect(within(list).getByRole('button', { name: 'Most warming' }).getAttribute('aria-pressed')).toBe('true');
   });
 });

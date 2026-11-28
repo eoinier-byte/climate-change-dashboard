@@ -9,7 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { ROUTES } from '../routes';
 import '../styles/auth.css';
 
-// The account page (CCD-327, CCD-432, CCD-433, CCD-448): details and photo, my counties, email, password, delete account.
+// The account page (CCD-327, CCD-432, CCD-433, CCD-448): details and photo, email, password, my counties, delete account.
 // Only for a signed-in user; anyone else is sent to the login page, which brings them back here after logging in. After a change, refresh() loads the
 // profile again, so the page always shows what the server has.
 export default function Profile() {
@@ -21,16 +21,21 @@ export default function Profile() {
 
   return (
     <main className="account-page">
-      <div>
-        <h1>Account</h1>
-        <p className="auth-muted">
-          Signed in as <strong>{user.username}</strong>
-        </p>
+      {/* On wide screens the account fields and the password sit side by side (auth.css) */}
+      <div className="account-top">
+        <div className="account-column">
+          <div>
+            <h1>Account</h1>
+            <p className="auth-muted">
+              Signed in as <strong>{user.username}</strong>
+            </p>
+          </div>
+          <ProfileDetails user={user} onSaved={refresh} />
+          <ProfileEmail user={user} onSaved={refresh} />
+        </div>
+        <ProfilePassword />
       </div>
-      <ProfileDetails user={user} onSaved={refresh} />
       <FavouriteCounties />
-      <ProfileEmail user={user} onSaved={refresh} />
-      <ProfilePassword />
       <ProfileDelete />
     </main>
   );

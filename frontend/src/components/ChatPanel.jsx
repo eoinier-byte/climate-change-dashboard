@@ -4,7 +4,10 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
 import { COUNTIES } from '../data/counties';
 import { ROUTES } from '../routes';
 import { sendChat } from '../services/api';
+import { ASK_EVENT } from './boreasEvents';
+import { isCoastal } from '../data/coastalCounties';
 import { answerLabel, chatLinks } from './chatLinks';
+import LogoMark from './LogoMark';
 import '../styles/chat.css';
 
 // What the server accepts (ChatSerializer in the backend): at most 20 messages; a question can be
@@ -103,9 +106,12 @@ export default function ChatPanel() {
     }
   }
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
-    const question = draft.trim();
+    send(draft.trim());
+  }
+
+  async function send(question) {
     if (!question || busy) return;
 
     const history = [...messages, { role: 'user', content: question }];
@@ -143,6 +149,20 @@ export default function ChatPanel() {
     }
   }
 
+  // A question asked from elsewhere on the page (boreasEvents.js): open the panel and send it. While an
+  // answer is still coming in, it waits in the text box instead. No dependency list, so it always sees
+  // the latest conversation.
+  useEffect(() => {
+    function onAsk(event) {
+      setOpen(true);
+      if (!event.detail) return;
+      if (busy) setDraft(event.detail);
+      else send(event.detail);
+    }
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  });
+
   // Enter sends the question, Shift+Enter starts a new line
   function handleKeyDown(event) {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -150,6 +170,15 @@ export default function ChatPanel() {
       event.currentTarget.form.requestSubmit();
     }
   }
+
+  // Questions to start with, shown on a county page before anything is asked
+  const suggestions = countyName
+    ? [
+        `How much warmer will ${countyName} get?`,
+        'Will summers get hotter here?',
+        ...(isCoastal(county) ? [`How much will the sea rise in ${countyName}?`] : []),
+      ]
+    : [];
 
   // A signed-out person who used up their questions: offer to sign in (the server's 429 says "Sign in…")
   const needsSignIn = error?.status === 429 && error.message.startsWith('Sign in');
@@ -173,7 +202,11 @@ export default function ChatPanel() {
         {open && (
           <div className="chat">
             <header className="chat-header">
-              <h2>Ask Boreas</h2>
+              <LogoMark size={40} />
+              <div className="chat-header__text">
+                <h2>Ask Boreas</h2>
+                <p>The north wind, reading this site&apos;s data</p>
+              </div>
               <button
                 type="button"
                 className="chat-close"
@@ -188,6 +221,17 @@ export default function ChatPanel() {
               Ask about Ireland's climate projections{countyName ? ` for ${countyName}` : ''}.
               Answers use the data on this site.
             </p>
+
+            {messages.length === 0 && suggestions.length > 0 && (
+              <div className="chat-suggestions" role="group" aria-label="Try asking">
+                <p aria-hidden="true">Try asking</p>
+                {suggestions.map((question) => (
+                  <button key={question} type="button" onClick={() => send(question)}>
+                    {question}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <ol className="chat-messages" aria-live="polite">
               {messages.map((message, index) => {
@@ -206,8 +250,16 @@ export default function ChatPanel() {
                 if (!message.content) {
                   if (!(isLast && busy)) return null;
                   return (
-                    <li key={index} className="chat-message chat-assistant chat-status">
-                      {lookingUp ? 'Looking up the data…' : 'Thinking…'}
+                    <li key={index} className="chat-reply">
+                      <LogoMark size={28} />
+                      <div className="chat-message chat-assistant chat-status">
+                        <span className="chat-dots" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        {lookingUp ? 'Looking up the data…' : 'Thinking…'}
+                      </div>
                     </li>
                   );
                 }
@@ -218,27 +270,33 @@ export default function ChatPanel() {
                 const label = finished ? answerLabel(message.mapAction) : null;
                 const links = finished ? chatLinks(message) : [];
                 return (
-                  <li key={index} className="chat-message chat-assistant">
-                    <Markdown components={{ a: AnswerLink }}>{message.content}</Markdown>
-                    {label && <p className="chat-meta">{label}</p>}
-                    {message.sources?.length > 0 && (
-                      <ul className="chat-sources" aria-label="Sources">
-                        {message.sources.map((source) => (
-                          <li key={source.url}>
-                            <AnswerLink href={source.url}>{source.name}</AnswerLink>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {links.length > 0 && (
-                      <ul className="chat-links" aria-label="See it on the site">
-                        {links.map((link) => (
-                          <li key={link.to}>
-                            <Link to={link.to}>{link.label}</Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                  <li key={index} className="chat-reply">
+                    <LogoMark size={28} />
+                    <div className="chat-message chat-assistant">
+                      <Markdown components={{ a: AnswerLink }}>{message.content}</Markdown>
+                      {label && <p className="chat-meta">{label}</p>}
+                      {links.length > 0 && (
+                        <ul className="chat-links" aria-label="See it on the site">
+                          {links.map((link) => (
+                            <li key={link.to}>
+                              <Link to={link.to}>
+                                {link.label}
+                                <span aria-hidden="true"> →</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {message.sources?.length > 0 && (
+                        <ul className="chat-sources" aria-label="Sources">
+                          {message.sources.map((source) => (
+                            <li key={source.url}>
+                              <AnswerLink href={source.url}>{source.name}</AnswerLink>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </li>
                 );
               })}
@@ -261,19 +319,27 @@ export default function ChatPanel() {
               <label htmlFor="chat-question" className="chat-label">
                 Your question
               </label>
-              <textarea
-                id="chat-question"
-                ref={inputRef}
-                rows={2}
-                maxLength={MAX_QUESTION}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="e.g. Will summers get hotter here?"
-              />
-              <button type="submit" disabled={busy || !draft.trim()}>
-                Send
-              </button>
+              <div className="chat-form__box">
+                <textarea
+                  id="chat-question"
+                  ref={inputRef}
+                  rows={2}
+                  maxLength={MAX_QUESTION}
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="e.g. Will summers get hotter here?"
+                />
+                <button type="submit" aria-label="Send" disabled={busy || !draft.trim()}>
+                  <span aria-hidden="true">↑</span>
+                </button>
+              </div>
+              <p className="chat-form__hint">
+                <span>Enter to send · Shift+Enter for a new line</span>
+                <span>
+                  {draft.length} / {MAX_QUESTION}
+                </span>
+              </p>
             </form>
           </div>
         )}

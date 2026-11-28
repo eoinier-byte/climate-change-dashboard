@@ -1,6 +1,97 @@
 /* Login, registration and the other account forms (CCD-324, CCD-325, CCD-328). Colours and spacing come from theme.css. */
-.auth-page {
+/* The form or message, with the account panel beside it on wide screens (design/Auth.dc.html) */
+.auth-page__content {
+  width: 100%;
   max-width: 28rem;
+}
+
+.auth-perks {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 28rem) minmax(0, 28rem);
+    justify-content: space-between;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .auth-perks {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    background: linear-gradient(160deg, var(--color-raised), var(--color-surface) 60%);
+    border: 1px solid var(--color-border);
+    border-radius: 1.5rem;
+  }
+}
+
+.auth-perks p {
+  margin: 0;
+}
+
+.auth-perks__map {
+  width: 100%;
+  height: 14rem;
+}
+
+.auth-perks__map path {
+  fill: var(--color-raised);
+  stroke: var(--color-border-strong);
+  stroke-width: 0.6;
+}
+
+.auth-eyebrow {
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-perks__title {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.auth-perk {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+}
+
+.auth-perk__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.75rem;
+  color: var(--color-primary);
+}
+
+.auth-perk__title {
+  font-weight: 600;
+}
+
+.auth-perk__text {
+  color: var(--color-text-faint);
+  font-size: 0.8125rem;
+}
+
+.auth-field__label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.auth-field__label a {
+  font-size: 0.8125rem;
 }
 
 .auth-form {
@@ -19,8 +110,9 @@
 }
 
 .auth-field input {
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-text);
@@ -33,8 +125,8 @@
 
 .auth-field__hint {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
+  color: var(--color-text-faint);
+  font-size: 0.8125rem;
 }
 
 .auth-field__error {
@@ -46,9 +138,9 @@
 /* A message about the whole form, e.g. "Invalid login or password." The border and text do not rely on colour alone */
 .auth-form__error {
   padding: var(--space-3);
-  border: 2px solid var(--color-error);
+  border: 1px solid var(--color-error);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: var(--color-raised);
   color: var(--color-error);
   font-weight: 600;
 }
@@ -58,7 +150,8 @@
 }
 
 .auth-form .btn {
-  justify-self: start;
+  justify-self: stretch;
+  min-height: 2.875rem;
 }
 
 .auth-form .btn:disabled {
@@ -79,37 +172,83 @@
   margin-top: var(--space-4);
 }
 
-.auth-result__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--color-surface);
+/* The picture above a message */
+.auth-status {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: var(--space-4);
+  border: 1px solid currentColor;
+  border-radius: 1.25rem;
   color: var(--color-primary);
-  font-size: 1.5rem;
-  font-weight: 700;
 }
 
-/* The account page */
+.auth-status--ok {
+  color: var(--color-rcp26);
+}
+
+.auth-status--time {
+  color: var(--color-rcp45);
+}
+
+.auth-status--bad {
+  color: var(--color-rcp85);
+}
+
+/* The account page (design/Profile.dc.html) */
 .account-page {
-  max-width: 44rem;
+  max-width: 64rem;
+  display: grid;
+  gap: var(--space-8);
+}
+
+.account-top,
+.account-column {
   display: grid;
   gap: var(--space-6);
+  align-content: start;
 }
 
 .account-section {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .account-section h2 {
   margin: 0;
   font-size: 1.25rem;
+}
+
+/* A heading the design does not show: screen readers still hear it */
+.account-section .account-hidden-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Wide screens: account on the left, password on the right with a line between them */
+@media (min-width: 60rem) {
+  .account-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .account-top > :last-child {
+    padding-left: var(--space-8);
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+/* Favourite counties and delete each start under a line across the page */
+.account-page > .account-section {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
 }
 
 .account-photo {
@@ -128,8 +267,9 @@
   border-radius: 50%;
   background: var(--color-primary);
   color: var(--color-on-primary);
+  font-family: var(--font-heading);
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
   object-fit: cover;
 }
 
@@ -159,17 +299,19 @@
 
 .account-badge {
   padding: 2px 10px;
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
-  background: var(--color-surface);
+  background: var(--color-raised);
   color: var(--color-primary-dark);
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 .account-notice {
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--color-primary);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: var(--color-raised);
 }
 
 .account-notice p {
@@ -186,15 +328,7 @@
   justify-self: start;
 }
 
-/* Delete account (CCD-448). The red border and the words say it is dangerous, not the colour alone. */
-.account-section--danger {
-  border: 2px solid var(--color-error);
-}
-
-.account-section--danger h2 {
-  color: var(--color-error);
-}
-
+/* Delete account (CCD-448). The red button and the words say it is dangerous, not the colour alone. */
 .btn--danger-outline {
   background: transparent;
   border-color: var(--color-error);
@@ -202,7 +336,7 @@
 }
 
 .btn--danger-outline:hover {
-  background: var(--color-surface);
+  background: var(--color-raised);
   border-color: var(--color-error);
   color: var(--color-error);
 }
@@ -217,7 +351,7 @@
   background: var(--color-error);
   border-color: var(--color-error);
   color: var(--color-on-primary);
-  filter: brightness(0.9);
+  filter: brightness(1.1);
 }
 
 .account-notice--danger {
@@ -235,7 +369,8 @@
 
 .favourite-list {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -246,4 +381,24 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* The county's outline on a favourite card */
+.favourite-list__shape {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.favourite-list__shape path {
+  fill: var(--color-primary);
+}
+
+.favourite-list li a {
+  flex: 1;
+  min-width: 0;
 }

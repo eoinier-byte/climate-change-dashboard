@@ -40,7 +40,9 @@ describe('moving around the site', () => {
   it('goes from the home page to a county by its link', async () => {
     const user = userEvent.setup();
     renderAt(ROUTES.home);
-    await user.click(screen.getByRole('link', { name: 'Kerry' }));
+    // A ranked row's name also has its number and value, and the maps have Kerry links too, so look in the list only
+    const list = screen.getByRole('region', { name: 'All 26 counties' });
+    await user.click(within(list).getByRole('link', { name: /Kerry/ }));
     expect(h1('County dashboard')).toBeTruthy();
   });
 
@@ -48,7 +50,7 @@ describe('moving around the site', () => {
     const user = userEvent.setup();
     renderAt(ROUTES.about);
     await user.click(mainNav().getByRole('link', { name: 'Ireland Climate Futures' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/climate projections/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
   });
 
   it('the footer About link opens the About page', async () => {
@@ -69,14 +71,14 @@ describe('moving around the site', () => {
     const user = userEvent.setup();
     renderAt('/nope');
     await user.click(screen.getByRole('link', { name: 'Back to the map' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/climate projections/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
   });
 
   it('moves through several pages in a row, updating the current-page highlight', async () => {
     const user = userEvent.setup();
     renderAt(ROUTES.home);
     await user.click(mainNav().getByRole('link', { name: 'Flooding' }));
-    expect(h1('Flooding')).toBeTruthy();
+    expect(h1('Flooding in Clare')).toBeTruthy();
     expect(mainNav().getByRole('link', { name: 'Flooding' }).getAttribute('aria-current')).toBe('page');
     await user.click(mainNav().getByRole('link', { name: 'Login' }));
     expect(h1('Log in')).toBeTruthy();

@@ -1,4 +1,4 @@
-/* The county map (CCD-379 to CCD-382). */
+/* The county map (CCD-379 to CCD-382): map box, status messages, credit and legend. Colours come from theme.css. */
 .map-view {
   margin: 0;
 }
@@ -6,6 +6,7 @@
 /* The box the map and its loading or error message share, so the message can sit on top of the map */
 .map-view__stage {
   position: relative;
+  isolation: isolate; /* keeps Leaflet's layers and the status message under the sticky nav bar */
 }
 
 /* Loading and error messages, centred over the map. Leaflet's own controls go up to z-index 1000.
@@ -22,9 +23,9 @@
 
 .map-view__status > * {
   max-width: 28rem;
-  background: var(--color-bg);
+  background: var(--color-raised);
   border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  box-shadow: var(--shadow);
   pointer-events: auto;
 }
 
@@ -32,19 +33,19 @@
    sensible limits, so it fits a phone and a desktop. */
 .map-view__map {
   height: clamp(20rem, 65vh, 40rem);
-  background: var(--color-surface);
+  background: var(--color-bg);
 }
 
 .map-view__credit {
   padding: var(--space-2) var(--space-4);
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
   border-top: 1px solid var(--color-border);
 }
 
 /* A county reached with the keyboard (CCD-382) gets the same focus ring as the rest of the site */
 .map-view__map .leaflet-interactive:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -72,17 +73,18 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* A dark edge keeps the palest colours visible on a white page */
+/* A soft edge keeps the darkest colours visible on the dark page */
 .map-legend__swatch {
   flex: none;
   width: 1.25rem;
   height: 1rem;
-  border: 1px solid var(--color-text-muted);
-  border-radius: 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
 }
 
 .map-legend__note {

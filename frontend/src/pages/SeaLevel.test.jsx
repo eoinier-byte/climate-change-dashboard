@@ -33,6 +33,10 @@ function openPage(url = ROUTES.seaLevel) {
   return renderWithRouter(<SeaLevel />, { url, path: ROUTES.seaLevel });
 }
 
+// The row of coastal county links, and the name of the one marked as current
+const countyNav = () => screen.getByRole('navigation', { name: 'Coastal county' });
+const currentCounty = () => countyNav().querySelector('[aria-current="true"]').textContent;
+
 describe('SeaLevel page', () => {
   beforeEach(() => {
     vi.mocked(getSeaLevel).mockReset();
@@ -55,7 +59,7 @@ describe('SeaLevel page', () => {
     openPage();
     await screen.findByRole('article', { name: 'Cork, by 2050' });
     expect(getSeaLevel).toHaveBeenCalledWith('clare');
-    expect(screen.getByLabelText('Coastal county').value).toBe('clare');
+    expect(currentCounty()).toBe('Clare');
   });
 
   it('ignores an inland or unknown county in the URL', async () => {
@@ -68,9 +72,9 @@ describe('SeaLevel page', () => {
     openPage();
     // Wait for the data, so the page has finished updating before the test ends
     await screen.findByRole('article', { name: 'Cork, by 2050' });
-    const options = within(screen.getByLabelText('Coastal county')).getAllByRole('option');
-    expect(options).toHaveLength(15);
-    expect(options.map((option) => option.value)).not.toContain('kildare');
+    const links = within(countyNav()).getAllByRole('link');
+    expect(links).toHaveLength(15);
+    expect(links.map((link) => link.textContent)).not.toContain('Kildare');
   });
 
   it('loads a new county and keeps it in the URL when one is picked', async () => {
@@ -78,7 +82,7 @@ describe('SeaLevel page', () => {
     openPage('/sea-level?county=cork');
     await screen.findByRole('article', { name: 'Cork, by 2050' });
 
-    await user.selectOptions(screen.getByLabelText('Coastal county'), 'kerry');
+    await user.click(within(countyNav()).getByRole('link', { name: 'Kerry' }));
 
     expect(currentLocation()).toContain('county=kerry');
     expect(getSeaLevel).toHaveBeenLastCalledWith('kerry');
@@ -131,7 +135,7 @@ describe('SeaLevel page', () => {
     expect(screen.getByTestId('flood-layer').getAttribute('src')).toBe('/mock-flood/cork/level_050.png');
     expect(getFlood).toHaveBeenCalledWith('cork');
 
-    expect(screen.getByRole('link', { name: 'See all climate projections for County Cork' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'All climate projections for Cork' }).getAttribute('href')).toBe(
       '/county/cork',
     );
   });
@@ -141,7 +145,7 @@ describe('SeaLevel page', () => {
     openPage('/sea-level?county=cork');
     await screen.findByRole('slider', { name: /Sea level rise/ });
 
-    await user.selectOptions(screen.getByLabelText('Coastal county'), 'kerry');
+    await user.click(within(countyNav()).getByRole('link', { name: 'Kerry' }));
 
     expect(getFlood).toHaveBeenLastCalledWith('kerry');
     expect(await screen.findByText(/more land under water in County Kerry/)).toBeTruthy();

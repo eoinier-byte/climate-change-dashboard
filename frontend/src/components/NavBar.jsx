@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ROUTES } from '../routes';
+import LogoMark from './LogoMark';
 import '../styles/nav.css';
 
 // Paths come from routes.js. A signed-in user sees "Account" (ROUTES.profile) and a Log out button
@@ -44,6 +45,7 @@ export default function NavBar() {
     <header className="site-nav">
       <nav className="site-nav__inner" aria-label="Main">
         <Link to={ROUTES.home} className="site-nav__brand" onClick={close}>
+          <LogoMark size={32} />
           Ireland Climate Futures
         </Link>
         <button

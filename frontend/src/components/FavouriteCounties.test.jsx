@@ -23,9 +23,11 @@ describe('FavouriteCounties', () => {
     renderWithRouter(<FavouriteCounties />);
 
     expect(screen.getByText('Loading your counties…')).toBeTruthy();
-    const links = await screen.findAllByRole('link');
+    const links = within(await screen.findByRole('list')).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(['Cork', 'Galway']);
     expect(links[0].getAttribute('href')).toBe(countyPath('cork'));
+    // Each card also draws its own county's outline
+    expect(document.querySelectorAll('.favourite-list__shape path')).toHaveLength(2);
   });
 
   it('says there is nothing saved yet, and points to the map', async () => {

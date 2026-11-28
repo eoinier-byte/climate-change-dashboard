@@ -35,18 +35,20 @@ describe('WarmingStripes', () => {
     expect(screen.getByRole('img', { name: 'RCP8.5, 2071-2100: 12.5 °C' })).toBeTruthy();
   });
 
-  it('colours the coolest bar blue and the warmest red', () => {
+  it('colours the coolest bar purple and the warmest yellow, as on the map', () => {
     render(<WarmingStripes series={series} selected={['rcp85']} />);
     const coolest = screen.getByRole('img', { name: /1976-2005/ });
     const warmest = screen.getByRole('img', { name: /2071-2100/ });
-    expect(coolest.style.backgroundColor).toBe('rgb(33, 102, 172)'); // #2166ac
-    expect(warmest.style.backgroundColor).toBe('rgb(178, 24, 43)'); // #b2182b
+    expect(coolest.style.backgroundColor).toBe('rgb(58, 28, 92)'); // #3a1c5c
+    expect(warmest.style.backgroundColor).toBe('rgb(252, 243, 166)'); // #fcf3a6
+    expect(coolest.textContent).toBe('9.8°');
+    expect(warmest.textContent).toBe('12.5°');
   });
 
   it('explains that colour shows temperature, not the scenario', () => {
     render(<WarmingStripes series={series} selected={['rcp85']} />);
     expect(screen.getByText(/Colour shows temperature, not the scenario/)).toBeTruthy();
-    expect(screen.getByText(/blue is 9\.8 °C, red is 12\.5 °C/)).toBeTruthy();
+    expect(screen.getByText(/dark purple is 9\.8 °C, pale yellow is 12\.5 °C/)).toBeTruthy();
   });
 
   it('shows nothing when there is no temperature data', () => {

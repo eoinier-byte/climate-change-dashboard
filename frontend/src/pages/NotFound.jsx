@@ -1,12 +1,29 @@
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../routes';
+import ErrorStage from '../components/ErrorStage';
+import { countyPath } from '../routes';
+
+// Counties offered as a way on, from the design
+const SUGGESTED = ['Cork', 'Dublin', 'Galway', 'Kerry', 'Limerick'];
 
 export default function NotFound() {
   return (
     <main>
-      <h1>Page not found</h1>
-      <p>We could not find that page.</p>
-      <Link to={ROUTES.home}>Back to the map</Link>
+      <ErrorStage
+        code="404"
+        eyebrow="Error 404"
+        title="Page not found"
+        quote="I have blown from Malin Head to Mizen Head and back, and this page is nowhere below me. Shall we look at the map instead?"
+        message={<p>We could not find that page.</p>}
+      >
+        <p className="error-stage__popular">
+          Or open a county
+          {SUGGESTED.map((name) => (
+            <Link key={name} to={countyPath(name.toLowerCase())}>
+              {name}
+            </Link>
+          ))}
+        </p>
+      </ErrorStage>
     </main>
   );
 }

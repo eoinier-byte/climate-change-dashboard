@@ -20,17 +20,47 @@
   margin-top: var(--space-6);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
 .about-page__contents ul {
   margin: 0;
   padding-left: var(--space-6);
+  list-style: decimal;
 }
 
 .about-page__contents li {
   padding: var(--space-1) 0;
+}
+
+/* Wide screens: the contents stay in a left-hand column while the sections scroll past */
+@media (min-width: 60rem) {
+  .about-page {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 48rem);
+    justify-content: center;
+    column-gap: var(--space-8);
+    max-width: 72rem;
+  }
+
+  .about-page > * {
+    grid-column: 2;
+  }
+
+  .about-page > h1,
+  .about-page > .about-page__intro {
+    grid-column: 1 / -1;
+  }
+
+  .about-page > .about-page__contents {
+    grid-column: 1;
+    grid-row: 3 / span 6; /* one row for each of the six sections */
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    margin-top: var(--space-8);
+  }
 }
 
 /* The three scenarios: name in bold, explanation underneath */
@@ -52,8 +82,10 @@
 
 /* The RCP code next to the plain name, quieter than the name */
 .about-page__code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
   font-weight: 400;
-  color: var(--color-text-muted);
+  color: var(--color-text-faint);
 }
 
 /* Data sources: one bordered card per source */
@@ -65,9 +97,10 @@
 
 .about-page__source {
   margin-bottom: var(--space-4);
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
 }
 
 .about-page__source h3 {
@@ -80,6 +113,77 @@
 
 /* The citation is long, so make it smaller and quieter */
 .about-page__credit {
+  font-size: 0.8125rem;
+  color: var(--color-text-faint);
+}
+/* Layout from the About design: a card for each scenario, a panel for each list of limits,
+   and the sources two to a row */
+.about-page__scenario {
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.about-page__limits {
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+
+ul.about-page__limits {
+  padding-left: var(--space-8);
+}
+
+.about-page__sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+
+.about-page__source {
+  margin-bottom: 0;
+}
+
+/* A line between the sections, as in design/About.dc.html. The first one follows the introduction. */
+.about-page section:not(#projections) {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Accents: the site's blue for headings and the contents. The green, amber and coral stay for the
+   scenarios, and amber marks the limits, as in the design. */
+.about-page section > h2 {
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--color-primary);
+}
+
+.about-page__contents {
+  background: linear-gradient(160deg, var(--color-primary-halo), var(--color-surface) 60%);
+  border-left: 3px solid var(--color-primary);
+}
+
+.about-page__contents-title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary);
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.about-page__contents li::marker {
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+}
+
+.about-page__scenario {
+  border-left: 4px solid var(--scenario);
+}
+
+.about-page__limits,
+ul.about-page__limits {
+  border-left: 4px solid var(--color-rcp45);
+}
+
+.about-page__limits li::marker {
+  color: var(--color-rcp45);
 }

@@ -34,13 +34,14 @@ describe('ClimateAnalogue', () => {
     renderBlock(['rcp26', 'rcp45'], '2021-2050');
     await screen.findByText(/most like/);
     expect(getAnalogues).toHaveBeenCalledWith('cork', { scenario: 'rcp45', period: '2021-2050' }, expect.anything());
-    expect(screen.getByText(new RegExp(`Under ${SCENARIO_LABELS.rcp45.replace('.', '\\.')}`))).toBeTruthy();
+    expect(screen.getByText(/most like/).textContent).toContain(`on a middle path (${SCENARIO_LABELS.rcp45})`);
   });
 
   it('names the best match with a similarity word and bar', async () => {
     renderBlock();
-    const headline = await screen.findByText(/most like/);
-    expect(within(headline).getByText('Brest, France')).toBeTruthy();
+    await screen.findByText(/most like/);
+    expect(screen.getByText('Brest')).toBeTruthy();
+    expect(screen.getByText('France, today')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Similarity: High' })).toBeTruthy();
   });
 
@@ -50,22 +51,26 @@ describe('ClimateAnalogue', () => {
     const summer = within(table).getByRole('row', { name: /Summer temperature/ });
     expect(within(summer).getByText('16.0 °C')).toBeTruthy();
     expect(within(summer).getByText('16.2 °C')).toBeTruthy();
-    expect(within(summer).getByText('+0.2 °C')).toBeTruthy();
-    expect(within(table).getByRole('row', { name: /Rainfall per year/ }).textContent).toContain('-142 mm');
+    // The design's table has no difference column (analogueData.test.js still checks the sums)
+    const headings = within(table).getAllByRole('columnheader').map((cell) => cell.textContent);
+    expect(headings).toEqual(['Measure', 'Cork, 2100', 'Brest, today']);
+    expect(within(table).getByRole('row', { name: /Rainfall per year/ }).textContent).toContain('1,352 mm');
   });
 
   it('lists the next two cities with their similarity word', async () => {
     renderBlock();
-    const others = await screen.findByText(/Also close/);
-    expect(others.textContent).toContain('Plymouth, United Kingdom (moderate match)');
-    expect(others.textContent).toContain('Lorient, France (moderate match)');
+    const others = within(await screen.findByRole('list', { name: 'Also close' })).getAllByRole('listitem');
+    expect(others.map((item) => item.textContent)).toEqual([
+      'Plymouth, United KingdomModerate',
+      'Lorient, FranceModerate',
+    ]);
   });
 
   it('uses the closest city even if the API sends them out of order', async () => {
     vi.mocked(getAnalogues).mockResolvedValue([...analogueRows].reverse());
     renderBlock();
-    const headline = await screen.findByText(/most like/);
-    expect(within(headline).getByText('Brest, France')).toBeTruthy();
+    await screen.findByText(/most like/);
+    expect(screen.getByText('Brest')).toBeTruthy();
   });
 
   it('says there is no close analogue when no city comes back', async () => {

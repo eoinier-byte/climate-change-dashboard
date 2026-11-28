@@ -37,7 +37,7 @@ export default function CountySearch() {
           list={listId}
           value={text}
           autoComplete="off"
-          placeholder="e.g. Cork"
+          placeholder="Find your county, e.g. Cork"
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => {

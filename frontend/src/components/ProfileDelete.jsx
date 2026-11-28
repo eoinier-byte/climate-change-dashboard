@@ -6,7 +6,7 @@ import { deleteAccount } from '../services/api';
 import { ROUTES } from '../routes';
 
 // "Delete account" on the account page (CCD-448). Deleting cannot be undone, so the button only opens a
-// question, "Yes, delete my account" does the deleting, and focus starts on "Cancel". The server deletes the
+// question, "Yes, delete it" does the deleting, and focus starts on "Keep my account". The server deletes the
 // account and the photo and ends the session in the same request (DELETE /auth/profile/me/delete/, 204),
 // so the page forgets the user without asking the server again, then goes to the home page.
 export default function ProfileDelete() {
@@ -38,16 +38,16 @@ export default function ProfileDelete() {
 
   return (
     <section className="account-section account-section--danger" aria-labelledby="account-delete-title">
-      <h2 id="account-delete-title">Delete account</h2>
-      <p>This removes your account and your photo for good. You will be signed out.</p>
+      <h2 id="account-delete-title" className="account-hidden-title">Delete account</h2>
+      {!asking && <p>Removes your account and photo for good.</p>}
 
       {!asking ? (
         <button type="button" className="btn btn--danger-outline" onClick={() => setAsking(true)}>
-          Delete my account…
+          Delete my account
         </button>
       ) : (
         <div className="account-notice account-notice--danger" role="group" aria-label="Confirm deleting your account">
-          <strong>Are you sure? This cannot be undone.</strong>
+          <strong>Delete your account for good? This can’t be undone.</strong>
           {messages.length > 0 && (
             <div className="auth-form__error" role="alert">
               {messages.map((message) => (
@@ -57,10 +57,10 @@ export default function ProfileDelete() {
           )}
           <div className="auth-actions">
             <button type="button" className="btn btn--danger" disabled={busy} onClick={confirm}>
-              {busy ? 'Deleting…' : 'Yes, delete my account'}
+              {busy ? 'Deleting…' : 'Yes, delete it'}
             </button>
             <button type="button" className="btn btn--secondary" ref={cancelButton} disabled={busy} onClick={() => setAsking(false)}>
-              Cancel
+              Keep my account
             </button>
           </div>
         </div>

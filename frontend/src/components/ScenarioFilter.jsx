@@ -2,6 +2,7 @@
 // Props:
 //   "selected" - the scenarios ticked now, e.g. ['rcp26', 'rcp85']
 //   "onChange" - called with the new list when a box is ticked or unticked
+//   "short"    - true for the county page's pills: a short name with the RCP code after it
 // At least one scenario always stays ticked, so the charts are never empty.
 // ALL_SCENARIOS lives in scenarioColors.js: a component file may only export components
 import { ALL_SCENARIOS, SCENARIO_COLORS, SCENARIO_LABELS, SCENARIO_PLAIN_NAMES } from '../styles/scenarioColors';
@@ -9,7 +10,9 @@ import { ALL_SCENARIOS, SCENARIO_COLORS, SCENARIO_LABELS, SCENARIO_PLAIN_NAMES }
 // id of the hint text, so the disabled tick box can point to it (aria-describedby)
 const HINT_ID = 'scenario-filter-hint';
 
-export default function ScenarioFilter({ selected, onChange }) {
+const SHORT_NAMES = { rcp26: 'World cuts', rcp45: 'Middle path', rcp85: 'Nothing done' };
+
+export default function ScenarioFilter({ selected, onChange, short = false }) {
   // Only one scenario ticked: its box is disabled, so explain why
   const onlyOneLeft = selected.length === 1;
 
@@ -33,7 +36,7 @@ export default function ScenarioFilter({ selected, onChange }) {
         const isLastOne = checked && selected.length === 1;
 
         return (
-          <label key={scenario} className="scenario-filter__option">
+          <label key={scenario} className="scenario-filter__option" style={{ '--scenario': SCENARIO_COLORS[scenario] }}>
             <input
               type="checkbox"
               checked={checked}
@@ -49,7 +52,13 @@ export default function ScenarioFilter({ selected, onChange }) {
               aria-hidden="true"
             />
             {/* The RCP code plus its plain name, the same words as the map and Compare (CCD-426) */}
-            {SCENARIO_LABELS[scenario]} ({SCENARIO_PLAIN_NAMES[scenario]})
+            {short ? (
+              <>
+                {SHORT_NAMES[scenario]} <span className="scenario-filter__code">{SCENARIO_LABELS[scenario]}</span>
+              </>
+            ) : (
+              `${SCENARIO_LABELS[scenario]} (${SCENARIO_PLAIN_NAMES[scenario]})`
+            )}
           </label>
         );
       })}

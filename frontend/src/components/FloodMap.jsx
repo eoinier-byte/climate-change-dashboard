@@ -29,9 +29,9 @@ const DEFAULT_SCENARIO = 'rcp45';
 const DEFAULT_YEAR = 2100;
 
 // Leaflet draws with SVG attributes, which cannot read CSS variables, so these are plain colours.
-// The chosen county gets a dark outline; the others are pale, so the eye goes to the right place.
-const SELECTED_STYLE = { color: '#1b2a24', weight: 2, fillColor: '#f3f5f4', fillOpacity: 1 };
-const OTHER_STYLE = { color: '#c9d1cd', weight: 1, fillColor: '#f3f5f4', fillOpacity: 1 };
+// The chosen county gets a bright outline; the others are faint, so the eye goes to the right place.
+const SELECTED_STYLE = { color: '#e7eff1', weight: 2, fillColor: '#14232a', fillOpacity: 1 };
+const OTHER_STYLE = { color: '#2b4550', weight: 1, fillColor: '#14232a', fillOpacity: 1 };
 
 // Zooms the map to the flood layer's corners. Leaflet only does this once, when the map is created,
 // so this runs again whenever the corners change.

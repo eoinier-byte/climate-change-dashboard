@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import useExplorerView, { DEFAULT_PERIOD, DEFAULT_SCENARIO } from './useExplorerView';
+import useExplorerView, { DEFAULT_SCENARIO } from './useExplorerView';
 
 function renderView(address = '/compare', options) {
   const wrapper = ({ children }) => <MemoryRouter initialEntries={[address]}>{children}</MemoryRouter>;
@@ -18,25 +18,23 @@ describe('useExplorerView', () => {
       county2: 'dublin',
       combos: ['base', '26-end', '45-end', '85-end'],
       scenario: DEFAULT_SCENARIO,
-      period: DEFAULT_PERIOD,
     });
   });
 
   it('reads every choice from the address', () => {
-    const { result } = renderView('/compare?mode=counties&county=donegal&county2=kerry&rcp=45&period=2021-2050&set=base,85-mid');
+    const { result } = renderView('/compare?mode=counties&county=donegal&county2=kerry&rcp=45&set=base,85-end');
     expect(result.current).toMatchObject({
       mode: 'counties',
       county: 'donegal',
       county2: 'kerry',
       scenario: 'rcp45',
-      period: '2021-2050',
-      combos: ['base', '85-mid'],
+      combos: ['base', '85-end'],
     });
   });
 
   it('uses the defaults for values that are not valid', () => {
-    const { result } = renderView('/compare?mode=nonsense&rcp=99&period=1999&set=x');
-    expect(result.current).toMatchObject({ mode: 'scenarios', scenario: 'rcp85', period: '2071-2100', combos: ['base', '26-end', '45-end', '85-end'] });
+    const { result } = renderView('/compare?mode=nonsense&rcp=99&set=x');
+    expect(result.current).toMatchObject({ mode: 'scenarios', scenario: 'rcp85', combos: ['base', '26-end', '45-end', '85-end'] });
   });
 
   it('never compares a county with itself', () => {
@@ -56,12 +54,12 @@ describe('useExplorerView', () => {
 
   it('ticks and unticks things to compare, in list order, and keeps at least one', () => {
     const { result } = renderView('/compare?set=base');
-    act(() => result.current.toggleCombo('85-mid'));
-    expect(result.current.combos).toEqual(['base', '85-mid']);
-    expect(result.current.address).toBe('?set=base%2C85-mid');
+    act(() => result.current.toggleCombo('85-end'));
+    expect(result.current.combos).toEqual(['base', '85-end']);
+    expect(result.current.address).toBe('?set=base%2C85-end');
     act(() => result.current.toggleCombo('base'));
-    act(() => result.current.toggleCombo('85-mid')); // the last one cannot be unticked
-    expect(result.current.combos).toEqual(['85-mid']);
+    act(() => result.current.toggleCombo('85-end')); // the last one cannot be unticked
+    expect(result.current.combos).toEqual(['85-end']);
   });
 
   it('swaps the counties when the first is chosen as the second', () => {

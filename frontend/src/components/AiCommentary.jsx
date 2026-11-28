@@ -15,6 +15,7 @@
 // Props:
 //   slug     - the county's slug, e.g. "cork"
 //   selected - the ticked scenarios, e.g. ['rcp26', 'rcp85']
+//   countyName - e.g. "Cork", named in the note under the text
 import useCommentary from '../hooks/useCommentary';
 import Loading from './Loading';
 import { pickScenario } from './analogueData';
@@ -26,11 +27,11 @@ const DETAILS = [
   ['temperature', 'Temperature'],
   ['precipitation', 'Rainfall'],
   ['scenarios', 'Scenarios'],
-  ['analogue', 'Climate analogue'],
+  ['analogue', 'Climate twin'],
   ['sea_level', 'Sea level'],
 ];
 
-export default function AiCommentary({ slug, selected }) {
+export default function AiCommentary({ slug, selected, countyName = 'this county' }) {
   const scenario = pickScenario(selected);
   const { commentary, loading } = useCommentary(slug, scenario);
 
@@ -39,23 +40,30 @@ export default function AiCommentary({ slug, selected }) {
 
   return (
     <section className="commentary" aria-labelledby="commentary-heading">
-      <h2 id="commentary-heading">AI-generated summary</h2>
+      <h2 id="commentary-heading">AI summary</h2>
       {loading ? (
         <Loading message="Writing the summary. This can take a few seconds the first time." />
       ) : (
         <>
-          <p className="commentary__note">
-            Written by an AI from the data on this page, for {SCENARIO_LABELS[scenario]}: {SCENARIO_PLAIN_NAMES[scenario]}.
-            It can make mistakes, so check the charts for the exact figures.
-          </p>
           <p className="commentary__summary">{commentary.summary}</p>
-          <ul className="commentary__list">
-            {DETAILS.filter(([field]) => commentary[field]).map(([field, label]) => (
-              <li key={field}>
-                <strong>{label}:</strong> {commentary[field]}
-              </li>
-            ))}
-          </ul>
+          {/* <details> opens and closes by itself, with the keyboard too */}
+          <details className="commentary__more">
+            <summary>
+              <span className="commentary__open">Read the full summary</span>
+              <span className="commentary__close">Show less</span>
+            </summary>
+            <ul className="commentary__list">
+              {DETAILS.filter(([field]) => commentary[field]).map(([field, label]) => (
+                <li key={field}>
+                  <strong>{label}:</strong> {commentary[field]}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <p className="commentary__note">
+            Written by AI from {countyName}&apos;s own data, for {SCENARIO_LABELS[scenario]}:{' '}
+            {SCENARIO_PLAIN_NAMES[scenario]}. It can make mistakes. The charts below have the exact figures.
+          </p>
         </>
       )}
     </section>

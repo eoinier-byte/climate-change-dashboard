@@ -32,7 +32,7 @@
 .compare-controls__field select {
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-text);
@@ -66,6 +66,8 @@
 
 .compare-table thead th {
   background: var(--color-surface);
+  font-family: var(--font-heading);
+  font-weight: 600;
 }
 
 /* A coloured top edge in the scenario's colour. The heading also says the scenario in words, so colour is not the only cue. */
@@ -89,6 +91,7 @@
 
 .compare-table__change {
   display: block;
+  font-family: var(--font-mono);
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
@@ -119,13 +122,73 @@
 /* Comparing counties (CCD-378): a coloured top edge in each county's chart colour. The heading also says
    the county's name, so colour is not the only cue. */
 .compare-table__scenario--county1 {
-  border-top-color: #0b5d4b;
+  border-top-color: var(--color-county1);
 }
 .compare-table__scenario--county2 {
-  border-top-color: #1d4ed8;
+  border-top-color: var(--color-county2);
 }
 
 /* The mode choice sits above the other controls */
 .compare-page > .scenario-filter {
   margin-top: var(--space-4);
+}
+
+/* The Compare banner on the home page, and the window it opens (design/Home.dc.html) */
+.compare-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: linear-gradient(120deg, var(--color-surface), var(--color-raised));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.compare-banner h2,
+.compare-banner p {
+  margin: 0;
+}
+
+.compare-banner p {
+  color: var(--color-text-muted);
+}
+
+.compare-modal {
+  width: min(72rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  overflow: auto;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.compare-modal::backdrop {
+  background: var(--color-overlay);
+}
+
+.compare-modal__body {
+  padding: var(--space-4);
+}
+
+.compare-modal__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.compare-modal__head h2 {
+  margin: 0;
+}
+
+/* The page behind the open window stays still */
+body:has(.compare-modal[open]) {
+  overflow: hidden;
 }

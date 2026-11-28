@@ -39,11 +39,11 @@ const ROWS = [
 
 const items = buildItems({ mode: 'scenarios', combos: ['base', '85-end'] });
 
-describe('the seven things to compare', () => {
-  it('has the baseline and each scenario at mid-century and at the end of the century', () => {
-    expect(COMBOS.map((combo) => combo.key)).toEqual(['base', '26-mid', '26-end', '45-mid', '45-end', '85-mid', '85-end']);
+describe('the four things to compare', () => {
+  it('has the baseline and each scenario at the end of the century', () => {
+    expect(COMBOS.map((combo) => combo.key)).toEqual(['base', '26-end', '45-end', '85-end']);
     expect(COMBOS[0]).toMatchObject({ scenario: 'baseline', period: '1976-2005' });
-    expect(COMBOS[6]).toMatchObject({ scenario: 'rcp85', period: '2071-2100' });
+    expect(COMBOS[3]).toMatchObject({ scenario: 'rcp85', period: '2071-2100' });
   });
 
   it('reads the choice from the URL in list order, and falls back to the defaults', () => {
@@ -53,19 +53,18 @@ describe('the seven things to compare', () => {
     expect(combosToText(['85-end', 'base'])).toBe('base,85-end');
   });
 
-  it('draws mid-century as hollow rings and the end of the century solid', () => {
-    const [mid, end] = buildItems({ mode: 'scenarios', combos: ['85-mid', '85-end'] });
-    expect(mid.fill).toBe('#ffffff');
-    expect(end.fill).toBe(end.colour);
+  it('ignores the mid-century choices that old links may still carry', () => {
+    expect(parseCombos('base,85-mid')).toEqual(['base']);
+    expect(parseCombos('26-mid,85-mid')).toEqual(DEFAULT_COMBOS);
   });
 
-  it('makes two items for two counties, both for the one scenario and period', () => {
-    const pair = buildItems({ mode: 'counties', scenario: 'rcp45', period: '2021-2050', nameFirst: 'Cork', nameSecond: 'Kerry' });
+  it('makes two items for two counties, both for the one scenario at the end of the century', () => {
+    const pair = buildItems({ mode: 'counties', scenario: 'rcp45', nameFirst: 'Cork', nameSecond: 'Kerry' });
     expect(pair.map((item) => [item.label, item.rowsOf, item.scenario, item.period])).toEqual([
-      ['Cork', 'first', 'rcp45', '2021-2050'],
-      ['Kerry', 'second', 'rcp45', '2021-2050'],
+      ['Cork', 'first', 'rcp45', '2071-2100'],
+      ['Kerry', 'second', 'rcp45', '2071-2100'],
     ]);
-    expect(pair[0].long).toBe('Cork, RCP4.5 2021–2050');
+    expect(pair[0].long).toBe('Cork, RCP4.5 2071–2100');
   });
 });
 
@@ -166,17 +165,17 @@ describe('buildHeadline', () => {
   });
 
   it('asks for two different counties when the same one is chosen twice', () => {
-    const pair = buildItems({ mode: 'counties', scenario: 'rcp85', period: '2071-2100', nameFirst: 'Cork', nameSecond: 'Cork' });
-    expect(buildHeadline({ mode: 'counties', items: pair, rowsByWho: {}, scenario: 'rcp85', period: '2071-2100', sameCounty: true })).toBe(
+    const pair = buildItems({ mode: 'counties', scenario: 'rcp85', nameFirst: 'Cork', nameSecond: 'Cork' });
+    expect(buildHeadline({ mode: 'counties', items: pair, rowsByWho: {}, scenario: 'rcp85', sameCounty: true })).toBe(
       'Pick two different counties to compare.',
     );
   });
 
   it('says how much more or less one county warms than the other', () => {
-    const pair = buildItems({ mode: 'counties', scenario: 'rcp85', period: '2071-2100', nameFirst: 'Cork', nameSecond: 'Kerry' });
+    const pair = buildItems({ mode: 'counties', scenario: 'rcp85', nameFirst: 'Cork', nameSecond: 'Kerry' });
     const first = [row('temperature', 'rcp85', '2071-2100', 'annual', 12, 10, 2.0)];
     const second = [row('temperature', 'rcp85', '2071-2100', 'annual', 13, 10, 2.5)];
-    expect(buildHeadline({ mode: 'counties', items: pair, rowsByWho: { first, second }, scenario: 'rcp85', period: '2071-2100', sameCounty: false })).toBe(
+    expect(buildHeadline({ mode: 'counties', items: pair, rowsByWho: { first, second }, scenario: 'rcp85', sameCounty: false })).toBe(
       'Under RCP8.5, by end of century (2071–2100), Kerry warms 0.50 °C more than Cork.',
     );
   });

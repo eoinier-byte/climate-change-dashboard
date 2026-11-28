@@ -2,6 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { countyPath, ROUTES } from '../routes';
 import { getFavourites, removeFavourite } from '../services/api';
+import { COUNTY_SHAPES, shapeViewBox } from './countyShapes';
+
+// One county's outline on its own. Decoration: the name is beside it.
+function Silhouette({ slug }) {
+  const shape = COUNTY_SHAPES.find((county) => county.slug === slug);
+  if (!shape) return null;
+  return (
+    <svg className="favourite-list__shape" viewBox={shapeViewBox(shape.d)} aria-hidden="true">
+      <path d={shape.d} />
+    </svg>
+  );
+}
 
 // "My counties" on the account page (CCD-414): the counties saved with the star on the county page
 // (CCD-413), each with a link and a Remove button.
@@ -39,7 +51,14 @@ export default function FavouriteCounties() {
 
   return (
     <section className="account-section" aria-labelledby="account-counties-title">
-      <h2 id="account-counties-title">My counties</h2>
+      <h2 id="account-counties-title">Favourite counties</h2>
+      <p className="auth-muted">Saved with the star on a county page.</p>
+
+      {Array.isArray(counties) && counties.length > 0 && (
+        <p>
+          <Link to={ROUTES.home}>Add from the map</Link>
+        </p>
+      )}
 
       {counties === null && <p>Loading your counties…</p>}
       {counties === 'failed' && <p role="alert">We could not load your counties. Please try again later.</p>}
@@ -56,6 +75,7 @@ export default function FavouriteCounties() {
         <ul className="favourite-list">
           {counties.map((county) => (
             <li key={county.slug}>
+              <Silhouette slug={county.slug} />
               <Link to={countyPath(county.slug)}>{county.name}</Link>
               <button
                 type="button"

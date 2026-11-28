@@ -10,6 +10,7 @@
 //   6. Data sources and licences    (CCD-390) - the list is in data/dataSources.js
 import { DATA_SOURCES } from '../data/dataSources';
 import { MAP_SCENARIOS } from '../hooks/useMapView';
+import { SCENARIO_COLORS } from '../styles/scenarioColors';
 import '../styles/about.css';
 
 // A plain-language explanation of each scenario, by its code. The scenario NAMES are not typed here:
@@ -48,6 +49,8 @@ export default function About() {
 
       {/* Contents: links to each section further down the page */}
       <nav className="about-page__contents" aria-label="On this page">
+        {/* The nav already has this name, so screen readers skip the visible copy */}
+        <p className="about-page__contents-title" aria-hidden="true">On this page</p>
         <ul>
           <li><a href="#projections">Projections, not forecasts</a></li>
           <li><a href="#scenarios">The three scenarios</a></li>
@@ -81,7 +84,7 @@ export default function About() {
         </p>
         <dl className="about-page__scenarios">
           {MAP_SCENARIOS.map(({ value, plain, rcp }) => (
-            <div key={value} className="about-page__scenario">
+            <div key={value} className="about-page__scenario" style={{ '--scenario': SCENARIO_COLORS[value] }}>
               <dt>
                 {plain} <span className="about-page__code">({rcp})</span>
               </dt>
@@ -113,12 +116,14 @@ export default function About() {
           The match is shown as a similarity score (Low, Moderate or High). It measures how close the three numbers
           are. <strong>It is not a probability and not a forecast.</strong>
         </p>
-        <p>Limits:</p>
+        <div className="about-page__limits">
+        <p><strong>Limits</strong></p>
         <ul>
           <li>Only three numbers are compared. Sunshine, wind, humidity and extreme weather are not.</li>
           <li>The two baselines are slightly different periods (1970–2000 and 1976–2005).</li>
           <li>A city&apos;s value is the value of the map square it is in, about 12 × 18 km.</li>
         </ul>
+        </div>
       </section>
 
       {/* 4. How the flood map works (CCD-390) */}
@@ -129,18 +134,20 @@ export default function About() {
           to 2 m above today&apos;s average, and connected to the sea. It is a simplified &quot;bathtub&quot; model: the
           sea is raised like water in a bath, and any low land it can reach is shown as flooded.
         </p>
-        <p>Limits:</p>
+        <div className="about-page__limits">
+        <p><strong>Limits</strong></p>
         <ul>
           {FLOOD_LIMITS.map((limit) => (
             <li key={limit}>{limit}</li>
           ))}
         </ul>
+        </div>
       </section>
 
       {/* 5. Limits of the projections (CCD-390) */}
       <section id="limits" aria-labelledby="limits-heading">
         <h2 id="limits-heading">Limits of the projections</h2>
-        <ul>
+        <ul className="about-page__limits">
           <li>Projections come from climate models, which simplify the real world. Different models give different answers.</li>
           <li>
             They are 30-year averages over a whole county, so they do not show single hot days, storms, or differences
@@ -161,12 +168,8 @@ export default function About() {
           {DATA_SOURCES.map((source) => (
             <li key={source.name} className="about-page__source">
               <h3>{source.name}</h3>
-              <p>
-                <strong>From:</strong> {source.provider}
-              </p>
-              <p>
-                <strong>Used for:</strong> {source.usedFor}
-              </p>
+              <p>By {source.provider}</p>
+              <p>{source.usedFor}</p>
               <p>
                 <strong>Licence:</strong> <a href={source.licenceUrl}>{source.licence}</a>
               </p>

@@ -21,11 +21,11 @@ describe('warmColour', () => {
     expect(colour).not.toBe(WARM_RAMP[3]);
   });
 
-  it('gets darker as the value rises', () => {
+  it('gets brighter as the value rises', () => {
     const brightness = (hex) => [1, 3, 5].reduce((sum, start) => sum + parseInt(hex.slice(start, start + 2), 16), 0);
     const values = [8.5, 9.5, 10.5, 11.5, 12.5, 13];
     const levels = values.map((value) => brightness(warmColour(value, 8.5, 13)));
-    expect([...levels].sort((a, b) => b - a)).toEqual(levels);
+    expect([...levels].sort((a, b) => a - b)).toEqual(levels);
   });
 
   it('gives the first colour when there is no usable scale or value', () => {

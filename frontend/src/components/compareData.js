@@ -28,7 +28,7 @@ const BASELINE_PERIOD = '1976-2005';
 
 // The two colours for the two counties in the county comparison (CCD-378): the chart bars and the table
 // headings. They are not the scenario colours, which mean scenarios everywhere else on the site.
-export const COUNTY_COLOURS = { first: '#0b5d4b', second: '#1d4ed8' };
+export const COUNTY_COLOURS = { first: '#8fd0f0', second: '#c3a6ff' };
 
 // Rounds to 3 decimal places (the precision the API stores), so 12.525 - 10.545 gives 1.98 and not
 // 1.9800000000000004

@@ -12,8 +12,10 @@ import { useId, useRef, useState } from 'react';
 import useHomeMapView, { HOME_PERIODS } from '../hooks/useHomeMapView';
 import useMapData from '../hooks/useMapData';
 import { MAP_SCENARIOS } from '../hooks/useMapView';
-import { SCENARIO_COLORS } from '../styles/scenarioColors';
+import { SCENARIO_COLORS, SCENARIO_PLAIN_NAMES } from '../styles/scenarioColors';
+import CountyRanking from './CountyRanking';
 import MapTile from './MapTile';
+import { pickScenario } from './analogueData';
 import ShareImage from './ShareImage';
 import { formatDegrees, valuesBySlug } from './homeMapData';
 import { COUNTY_SHAPES } from './countyShapes';
@@ -57,6 +59,19 @@ export default function HomeMaps() {
   const scale = legendRange(range);
 
   const shown = MAP_SCENARIOS.filter(({ value }) => view.scenarios.includes(value));
+
+  // The ranked list under the maps: the highest ticked scenario, for the period shown (the end of the century
+  // while the maps show the baseline, which has no warming)
+  const rankScenario = pickScenario(view.scenarios);
+  const rankPeriod = blend.nearest === 0 ? 2 : blend.nearest;
+  const before = valuesBySlug(baseline.data);
+  const after = valuesBySlug(answers[rankScenario][rankPeriod].data);
+  const warming = Object.fromEntries(
+    Object.keys(after)
+      .filter((slug) => before[slug] !== undefined)
+      .map((slug) => [slug, after[slug] - before[slug]]),
+  );
+  const rankCaption = `Warming by ${periodText(HOME_PERIODS[rankPeriod].period)}, ${SCENARIO_PLAIN_NAMES[rankScenario].toLowerCase()}.`;
 
   // What the line under the maps says: the hovered county with its value on every map shown
   let hoverText = 'Hover a county to see its values; click to open its dashboard.';
@@ -191,6 +206,8 @@ export default function HomeMaps() {
           <ShareImage targetRef={pictureRef} filename={`county-maps-${view.year}`} />
         </div>
       )}
+
+      <CountyRanking warming={warming} caption={rankCaption} />
     </div>
   );
 }

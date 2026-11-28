@@ -24,12 +24,12 @@ describe('AiCommentary', () => {
     getCommentary.mockImplementation(async (slug, scenario) => mockGet(`/agent/commentary/${slug}/${scenario}/`).body);
   });
 
-  it('is labelled "AI-generated summary" and says the AI wrote it', async () => {
+  it('is labelled "AI summary" and says the AI wrote it', async () => {
     renderBlock();
-    expect(screen.getByRole('heading', { name: /AI-generated summary/ })).toBeTruthy();
-    expect(await screen.findByText(/Written by an AI/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /AI summary/ })).toBeTruthy();
+    expect(await screen.findByText(/Written by AI/)).toBeTruthy();
     // The label is still there once the text has loaded
-    expect(screen.getByRole('heading', { name: /AI-generated summary/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /AI summary/ })).toBeTruthy();
   });
 
   it('shows a loading message until the summary arrives', async () => {
@@ -42,14 +42,14 @@ describe('AiCommentary', () => {
     renderBlock();
     expect(await screen.findByText(/Cork is projected to get warmer and wetter/)).toBeTruthy();
     const labels = screen.getAllByRole('listitem').map((item) => item.querySelector('strong').textContent);
-    expect(labels).toEqual(['Temperature:', 'Rainfall:', 'Scenarios:', 'Climate analogue:', 'Sea level:']);
+    expect(labels).toEqual(['Temperature:', 'Rainfall:', 'Scenarios:', 'Climate twin:', 'Sea level:']);
   });
 
   it('has no sea-level line for an inland county', async () => {
     renderBlock({ slug: 'offaly' });
     await screen.findByText(/Offaly is projected to get warmer and wetter/);
     const labels = screen.getAllByRole('listitem').map((item) => item.querySelector('strong').textContent);
-    expect(labels).toEqual(['Temperature:', 'Rainfall:', 'Scenarios:', 'Climate analogue:']);
+    expect(labels).toEqual(['Temperature:', 'Rainfall:', 'Scenarios:', 'Climate twin:']);
     expect(screen.queryByText(/Sea level/)).toBeNull();
   });
 

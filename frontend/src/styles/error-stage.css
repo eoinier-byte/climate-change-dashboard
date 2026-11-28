@@ -1,0 +1,88 @@
+/* The full-page error layout (components/ErrorStage.jsx) */
+.error-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-8) 0;
+  text-align: center;
+}
+
+.error-stage > * {
+  position: relative; /* above the large number */
+  margin: 0;
+}
+
+.error-stage .error-stage__code {
+  position: absolute;
+  top: 0;
+  color: var(--color-raised);
+  font-family: var(--font-heading);
+  font-size: clamp(8rem, 30vw, 16rem);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.error-stage__boreas {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 1.25rem;
+  text-align: left;
+}
+
+.error-stage__boreas p {
+  margin: 0;
+}
+
+.error-stage__quote {
+  font-family: var(--font-heading);
+}
+
+.error-stage__eyebrow {
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.error-stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.error-stage__popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-faint);
+  font-size: 0.875rem;
+}
+
+.error-stage__popular a {
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.error-stage__popular a:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}

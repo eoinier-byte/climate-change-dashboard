@@ -6,7 +6,7 @@ test.describe('from the map to a county page', () => {
   test('open Cork from the map and see its dashboard', async ({ page }) => {
     // 1. Open the home page
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: "Explore Ireland's climate projections" })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: "Three futures for Ireland's climate" })).toBeVisible();
 
     // 2. Wait for the map to load its values. Each county on each map is a link named like
     //    "Cork, RCP8.5: 12.5 °C, open county page". Before the values arrive it has no ":",

@@ -22,7 +22,7 @@ vi.mock('./services/api', () => ({
 // Pages that are built, so they have their own tests next to the page file
 const builtPages = [
   [countyPath('cork'), 'County dashboard'],
-  [ROUTES.seaLevel, 'Flooding'], // the flood page (CCD-152), tested in pages/SeaLevel.test.jsx
+  [ROUTES.seaLevel, 'Flooding in Clare'], // the flood page (CCD-152), tested in pages/SeaLevel.test.jsx
   [ROUTES.about, 'About'], // the methodology page (CCD-372), tested in pages/About.test.jsx
   [ROUTES.login, 'Log in'], // CCD-325, tested in pages/Login.test.jsx
   [ROUTES.register, 'Register'], // CCD-324, tested in pages/Register.test.jsx
@@ -57,12 +57,12 @@ describe('routes', () => {
   // The home page is built too (CCD-134), with its own heading
   it('renders the home page at /', () => {
     renderAt(ROUTES.home);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/climate projections/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
   });
 
   it('sends the old /compare address to the home page, where Compare now is', () => {
     renderAt('/compare');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/climate projections/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
     expect(screen.getByRole('region', { name: 'Compare' })).toBeTruthy();
   });
 

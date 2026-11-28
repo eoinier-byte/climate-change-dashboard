@@ -2,16 +2,34 @@
 
 .commentary {
   max-width: 48rem;
+  padding: var(--space-6);
+  background: linear-gradient(160deg, var(--color-raised), var(--color-surface) 55%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .commentary__note {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
 }
 
 .commentary__summary {
   font-size: 1.15rem;
   line-height: 1.5;
+}
+
+.commentary__more summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.commentary__more[open] .commentary__open,
+.commentary__more:not([open]) .commentary__close {
+  display: none;
 }
 
 .commentary__list {

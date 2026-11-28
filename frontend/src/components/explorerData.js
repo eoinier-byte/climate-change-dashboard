@@ -1,6 +1,6 @@
 // The sums behind the Compare section (no React here, so they are easy to test).
-// It compares up to seven things at once: the 1976-2005 baseline and each scenario at mid-century and at the
-// end of the century, or two counties under one scenario. For each one and each season it needs the
+// It compares up to four things at once: the 1976-2005 baseline and each scenario at the end of the century,
+// or two counties under one scenario. For each one and each season it needs the
 // temperature and the rainfall, and how much each changed from the baseline.
 //
 // Everything is read from the rows of GET /api/projections/?county=... as the API stored them: the value, and
@@ -15,26 +15,25 @@ export const SEASON_NAMES = { winter: 'Winter', spring: 'Spring', summer: 'Summe
 export const SEASON_LETTERS = { winter: 'W', spring: 'Sp', summer: 'Su', autumn: 'Au' };
 
 export const BASELINE_PERIOD = '1976-2005';
-export const PERIOD_OF = { mid: '2021-2050', end: '2071-2100' };
-export const PERIOD_NAMES = { '2021-2050': 'mid-century (2021–2050)', '2071-2100': 'end of century (2071–2100)' };
-const BASELINE_COLOUR = '#1b2a24';
+// Everything is compared at the end of the century
+export const END_PERIOD = '2071-2100';
+export const END_PERIOD_NAME = 'end of century (2071–2100)';
+const BASELINE_COLOUR = '#e7eff1';
 
-// The seven things that can be compared in "two scenarios in one county" mode, in the order they are listed.
-// key is also what is written in the URL: base, 26-mid, 26-end, 45-mid, ...
+// The four things that can be compared for one county, in the order they are listed.
+// key is also what is written in the URL: base, 26-end, 45-end, 85-end.
 export const COMBOS = [
   { key: 'base', scenario: 'baseline', period: BASELINE_PERIOD, label: 'Baseline', long: 'Baseline 1976–2005' },
-  ...['26', '45', '85'].flatMap((number) =>
-    ['mid', 'end'].map((when) => {
-      const scenario = `rcp${number}`;
-      return {
-        key: `${number}-${when}`,
-        scenario,
-        period: PERIOD_OF[when],
-        label: `${SCENARIO_LABELS[scenario]} · ${when === 'mid' ? 'mid' : 'end'}`,
-        long: `${SCENARIO_LABELS[scenario]}, ${PERIOD_OF[when].replace('-', '–')}`,
-      };
-    }),
-  ),
+  ...['26', '45', '85'].map((number) => {
+    const scenario = `rcp${number}`;
+    return {
+      key: `${number}-end`,
+      scenario,
+      period: END_PERIOD,
+      label: `${SCENARIO_LABELS[scenario]} · end`,
+      long: `${SCENARIO_LABELS[scenario]}, ${END_PERIOD.replace('-', '–')}`,
+    };
+  }),
 ];
 export const COMBO_KEYS = COMBOS.map((combo) => combo.key);
 export const DEFAULT_COMBOS = ['base', '26-end', '45-end', '85-end'];
@@ -48,21 +47,19 @@ export function parseCombos(text) {
 export const combosToText = (keys) => COMBO_KEYS.filter((key) => keys.includes(key)).join(',');
 
 // What is drawn: one entry for each thing compared.
-//   { key, rowsOf: 'first' | 'second', scenario, period, label, long, colour, fill, slice }
-// fill is white for the mid-century choices, so they are hollow rings and the end-of-century ones are solid.
-export function buildItems({ mode, combos, scenario, period, nameFirst, nameSecond }) {
+//   { key, rowsOf: 'first' | 'second', scenario, period, label, long, colour }
+export function buildItems({ mode, combos, scenario, nameFirst, nameSecond }) {
   if (mode === 'counties') {
-    const long = (name) => `${name}, ${SCENARIO_LABELS[scenario]} ${period.replace('-', '–')}`;
+    const long = (name) => `${name}, ${SCENARIO_LABELS[scenario]} ${END_PERIOD.replace('-', '–')}`;
     return [
-      { key: 'first', rowsOf: 'first', scenario, period, label: nameFirst, long: long(nameFirst), colour: COUNTY_COLOURS.first, fill: COUNTY_COLOURS.first },
-      { key: 'second', rowsOf: 'second', scenario, period, label: nameSecond, long: long(nameSecond), colour: COUNTY_COLOURS.second, fill: COUNTY_COLOURS.second },
+      { key: 'first', rowsOf: 'first', scenario, period: END_PERIOD, label: nameFirst, long: long(nameFirst), colour: COUNTY_COLOURS.first },
+      { key: 'second', rowsOf: 'second', scenario, period: END_PERIOD, label: nameSecond, long: long(nameSecond), colour: COUNTY_COLOURS.second },
     ];
   }
   return COMBOS.filter((combo) => combos.includes(combo.key)).map((combo) => {
     const isBase = combo.scenario === 'baseline';
     const colour = isBase ? BASELINE_COLOUR : SCENARIO_COLORS[combo.scenario];
-    const mid = combo.period === PERIOD_OF.mid;
-    return { key: combo.key, rowsOf: 'first', scenario: combo.scenario, period: combo.period, label: combo.label, long: combo.long, colour, fill: mid ? '#ffffff' : colour, baseline: isBase };
+    return { key: combo.key, rowsOf: 'first', scenario: combo.scenario, period: combo.period, label: combo.label, long: combo.long, colour, baseline: isBase };
   });
 }
 
@@ -177,13 +174,13 @@ export function buildSummary(points) {
 }
 
 // The headline sentence above the charts
-export function buildHeadline({ mode, items, rowsByWho, countyNames, scenario, period, sameCounty }) {
+export function buildHeadline({ mode, items, rowsByWho, countyNames, scenario, sameCounty }) {
   if (mode === 'counties') {
     if (sameCounty) return 'Pick two different counties to compare.';
     const [a, b] = items.map((item) => annualChange(rowsByWho[item.rowsOf], item));
     if (a === null || b === null) return '';
     const gap = b - a;
-    return `Under ${SCENARIO_LABELS[scenario]}, by ${PERIOD_NAMES[period]}, ${items[1].label} warms ${Math.abs(gap).toFixed(2)} °C ${gap >= 0 ? 'more' : 'less'} than ${items[0].label}.`;
+    return `Under ${SCENARIO_LABELS[scenario]}, by ${END_PERIOD_NAME}, ${items[1].label} warms ${Math.abs(gap).toFixed(2)} °C ${gap >= 0 ? 'more' : 'less'} than ${items[0].label}.`;
   }
   const changes = items.map((item) => ({ item, change: annualChange(rowsByWho.first, item) })).filter((entry) => entry.change !== null);
   if (changes.length === 0) return '';

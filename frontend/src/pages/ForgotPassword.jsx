@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formErrorsFrom } from '../auth/formErrors';
 import { validateEmail } from '../auth/validation';
+import AuthLayout, { StatusIcon } from '../components/AuthLayout';
 import FormField from '../components/FormField';
 import { requestPasswordReset } from '../services/api';
 import { ROUTES } from '../routes';
-import '../styles/auth.css';
 
 // "Forgot your password?" (CCD-434). The server answers the same whether or not the address has an account,
 // so the page never says which. The email's link opens /recovery/... (ResetPassword.jsx).
@@ -37,8 +37,9 @@ export default function ForgotPassword() {
 
   if (sent) {
     return (
-      <main className="auth-page">
+      <AuthLayout>
         <div role="status">
+          <StatusIcon kind="mail" />
           <h1>Check your email</h1>
           <p>If that address has an account, we have sent a link to it. It works once and lasts 1 hour.</p>
           <p className="auth-muted">Nothing arrived after a few minutes? Check your spam folder, or try again.</p>
@@ -49,12 +50,12 @@ export default function ForgotPassword() {
           </button>
           <Link to={ROUTES.login}>Back to log in</Link>
         </div>
-      </main>
+      </AuthLayout>
     );
   }
 
   return (
-    <main className="auth-page">
+    <AuthLayout>
       <h1>Forgot your password?</h1>
       <p>Enter the email you registered with. We will send you a link to choose a new password. The link works once and lasts 1 hour.</p>
 
@@ -71,6 +72,7 @@ export default function ForgotPassword() {
           name="email"
           type="email"
           label="Email"
+          placeholder="name@example.com"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -81,8 +83,10 @@ export default function ForgotPassword() {
         </button>
       </form>
       <p>
-        <Link to={ROUTES.login}>Back to log in</Link>
+        <Link to={ROUTES.login}>
+          <span aria-hidden="true">← </span>Back to log in
+        </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }

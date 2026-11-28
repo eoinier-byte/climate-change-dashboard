@@ -34,7 +34,8 @@ const IRELAND_BOUNDS = [
 // Leaflet draws with SVG attributes, which cannot read CSS variables, so these are plain
 // colours. The outline and the "no value" grey are neutral on purpose: green, amber and red are kept
 // for the scenarios (the value colours are in mapColours.js).
-const OUTLINE_STYLE = { color: '#4a5a53', weight: 1, fillColor: NO_DATA_COLOUR, fillOpacity: 1 };
+// Outlines in the page colour (--color-bg), so neighbouring counties stay apart on the dark map
+const OUTLINE_STYLE = { color: '#0a1216', weight: 1, fillColor: NO_DATA_COLOUR, fillOpacity: 1 };
 
 // The counties on the map, to spot any that the API gave no value for
 const COUNTY_SLUGS = boundaries.features.map((feature) => feature.properties.slug);

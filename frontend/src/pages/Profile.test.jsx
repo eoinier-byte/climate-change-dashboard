@@ -63,7 +63,7 @@ describe('Profile page: who may see it', () => {
     renderProfile();
     expect(screen.getByRole('heading', { level: 1, name: 'Account' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Your details' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: 'My counties' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Favourite counties' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Email' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Password' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Delete account' })).toBeTruthy();
@@ -194,7 +194,7 @@ describe('Profile page: password', () => {
     if (old) await user.type(screen.getByLabelText('Current password'), old);
     if (next) await user.type(screen.getByLabelText('New password'), next);
     if (again) await user.type(screen.getByLabelText('Repeat the new password'), again);
-    await user.click(screen.getByRole('button', { name: 'Change password' }));
+    await user.click(screen.getByRole('button', { name: 'Update password' }));
   };
 
   it('sends the three passwords, empties the form and says the password is changed', async () => {
@@ -238,23 +238,23 @@ describe('Profile page: delete account (CCD-448)', () => {
     const user = userEvent.setup();
     renderProfile();
 
-    await user.click(screen.getByRole('button', { name: 'Delete my account…' }));
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }));
 
-    expect(screen.getByText('Are you sure? This cannot be undone.')).toBeTruthy();
+    expect(screen.getByText('Delete your account for good? This can’t be undone.')).toBeTruthy();
     expect(api.deleteAccount).not.toHaveBeenCalled();
     // Focus starts on the safe choice
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep my account' }));
   });
 
-  it('goes back to the single button when Cancel is pressed', async () => {
+  it('goes back to the single button when Keep my account is pressed', async () => {
     const user = userEvent.setup();
     renderProfile();
-    await user.click(screen.getByRole('button', { name: 'Delete my account…' }));
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }));
 
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Keep my account' }));
 
-    expect(screen.getByRole('button', { name: 'Delete my account…' })).toBeTruthy();
-    expect(screen.queryByText('Are you sure? This cannot be undone.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete my account' })).toBeTruthy();
+    expect(screen.queryByText('Delete your account for good? This can’t be undone.')).toBeNull();
     expect(api.deleteAccount).not.toHaveBeenCalled();
   });
 
@@ -262,9 +262,9 @@ describe('Profile page: delete account (CCD-448)', () => {
     const user = userEvent.setup();
     api.deleteAccount.mockResolvedValue(null);
     const { forget } = renderProfile();
-    await user.click(screen.getByRole('button', { name: 'Delete my account…' }));
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }));
 
-    await user.click(screen.getByRole('button', { name: 'Yes, delete my account' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete it' }));
 
     await waitFor(() => expect(forget).toHaveBeenCalled());
     expect(api.deleteAccount).toHaveBeenCalledTimes(1);
@@ -275,12 +275,12 @@ describe('Profile page: delete account (CCD-448)', () => {
     const user = userEvent.setup();
     api.deleteAccount.mockRejectedValue(apiError(500));
     const { forget } = renderProfile();
-    await user.click(screen.getByRole('button', { name: 'Delete my account…' }));
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }));
 
-    await user.click(screen.getByRole('button', { name: 'Yes, delete my account' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete it' }));
 
     expect((await screen.findByRole('alert')).textContent).toMatch(/server had a problem/i);
     expect(forget).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Yes, delete my account' }).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'Yes, delete it' }).disabled).toBe(false);
   });
 });

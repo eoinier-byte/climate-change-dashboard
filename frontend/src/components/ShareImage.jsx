@@ -44,8 +44,8 @@ export default function ShareImage({ targetRef, filename, label = 'Share image' 
     setStatus('working');
     try {
       const dataUrl = await toPng(node, {
-        // The page behind the stripes is white, but a PNG would be see-through without this
-        backgroundColor: '#ffffff',
+        // The page behind the stripes is dark (--color-bg), but a PNG would be see-through without this
+        backgroundColor: '#0a1216',
         // Twice the pixels, so the text stays sharp when the picture is shared or printed
         pixelRatio: 2,
         filter: withoutMarked,
