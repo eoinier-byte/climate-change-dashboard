@@ -50,7 +50,7 @@ describe('navigation bar', () => {
   });
 });
 
-// Signed in (CCD-326): the nav shows Account and a Log out button instead of Login
+// Signed in (CCD-326): the nav shows an Account menu instead of Login
 describe('navigation bar when signed in', () => {
   const user = { username: 'ronel' };
 
@@ -64,16 +64,28 @@ describe('navigation bar when signed in', () => {
     return { signOut };
   }
 
-  it('shows an Account link to the profile page and no Login link', () => {
+  const openMenu = (actor) => actor.click(within(mainNav()).getByRole('button', { name: 'Account' }));
+
+  it('shows one Account menu with Settings and Log out, and no Login link', async () => {
+    const actor = userEvent.setup();
     renderSignedIn();
-    expect(within(mainNav()).getByRole('link', { name: 'Account' }).getAttribute('href')).toBe(ROUTES.profile);
+    expect(within(mainNav()).queryByRole('button', { name: 'Log out' })).toBeNull();
+
+    await openMenu(actor);
+
+    expect(within(mainNav()).getByRole('link', { name: 'Settings' }).getAttribute('href')).toBe(ROUTES.profile);
+    expect(within(mainNav()).getByRole('button', { name: 'Log out' })).toBeTruthy();
     expect(within(mainNav()).queryByRole('link', { name: 'Login' })).toBeNull();
+
+    await actor.keyboard('{Escape}');
+    expect(within(mainNav()).queryByRole('link', { name: 'Settings' })).toBeNull();
   });
 
   it('signs out and goes to the home page when Log out is pressed', async () => {
     const actor = userEvent.setup();
     const { signOut } = renderSignedIn();
 
+    await openMenu(actor);
     await actor.click(within(mainNav()).getByRole('button', { name: 'Log out' }));
 
     expect(signOut).toHaveBeenCalledTimes(1);
@@ -84,6 +96,7 @@ describe('navigation bar when signed in', () => {
     const actor = userEvent.setup();
     const { signOut } = renderSignedIn(vi.fn().mockRejectedValue(new Error('offline')));
 
+    await openMenu(actor);
     await actor.click(within(mainNav()).getByRole('button', { name: 'Log out' }));
 
     await vi.waitFor(() => expect(signOut).toHaveBeenCalled());
@@ -96,6 +109,6 @@ describe('navigation bar when signed out', () => {
     renderAt(countyPath('cork'));
     expect(within(mainNav()).getByRole('link', { name: 'Login' })).toBeTruthy();
     expect(within(mainNav()).queryByRole('button', { name: 'Log out' })).toBeNull();
-    expect(within(mainNav()).queryByRole('link', { name: 'Account' })).toBeNull();
+    expect(within(mainNav()).queryByRole('button', { name: 'Account' })).toBeNull();
   });
 });

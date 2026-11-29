@@ -49,25 +49,48 @@
   font-weight: 500;
 }
 
-.site-nav__links a {
+.site-nav__links > li > :is(a, button) {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: var(--space-2) 0.875rem;
   border-radius: var(--radius);
+  border: 0;
+  background: transparent;
   color: var(--color-text-muted);
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.site-nav__links a:hover {
+.site-nav__links > li > :is(a, button):hover {
   color: var(--color-text);
 }
 
-/* "Log out" (CCD-326) is a button, drawn like the links next to it */
-.site-nav__logout {
+/* The "Account" menu: Settings and Log out */
+.site-nav__account {
+  position: relative;
+}
+
+.site-nav__menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 10rem;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.site-nav__menu :is(a, button) {
   display: block;
-  margin-left: calc(var(--space-1) - var(--space-4));
+  box-sizing: border-box;
+  width: 100%;
   padding: var(--space-2) 0.875rem;
   border: 0;
   border-radius: var(--radius);
@@ -75,19 +98,21 @@
   color: var(--color-text-muted);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.site-nav__logout:hover {
+.site-nav__menu :is(a, button):hover {
+  background: var(--color-raised);
   color: var(--color-text);
 }
 
 /* The page you are on (set by React Router as aria-current="page"): bright text and a glowing underline */
-.site-nav__links a[aria-current='page'] {
+.site-nav__links > li > :is(a[aria-current='page'], .is-current) {
   color: var(--color-text);
 }
 
-.site-nav__links a[aria-current='page']::after {
+.site-nav__links > li > :is(a[aria-current='page'], .is-current)::after {
   content: '';
   position: absolute;
   left: 0.875rem;
@@ -132,11 +157,12 @@
     font-size: 0.6875rem;
   }
 
-  .site-nav__links li {
+  .site-nav__links > li {
     flex: 1;
   }
 
-  .site-nav__links a {
+  .site-nav__links > li > :is(a, button) {
+    width: 100%;
     flex-direction: column;
     justify-content: center;
     gap: var(--space-1);
@@ -145,7 +171,7 @@
   }
 
   /* The icon sits in a pill, filled for the current page */
-  .site-nav__links a svg {
+  .site-nav__links > li > :is(a, button) svg {
     box-sizing: border-box;
     width: 3.25rem;
     height: 1.75rem;
@@ -153,18 +179,18 @@
     border-radius: 999px;
   }
 
-  .site-nav__links a[aria-current='page'] svg {
+  .site-nav__links > li > :is(a[aria-current='page'], .is-current) svg {
     background: var(--color-raised);
     color: var(--color-primary);
   }
 
-  .site-nav__links a[aria-current='page']::after {
+  .site-nav__links > li > :is(a[aria-current='page'], .is-current)::after {
     content: none;
   }
 
-  .site-nav__logout {
-    margin-left: auto;
-    padding: var(--space-2);
-    font-size: 0.875rem;
+  /* On the bottom tab bar the menu opens upwards */
+  .site-nav__menu {
+    top: auto;
+    bottom: calc(100% + var(--space-2));
   }
 }

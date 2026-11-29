@@ -16,7 +16,7 @@
 //   5. "What this means for you" - everyday impacts (CCD-375), see components/ImpactsBlock.jsx
 //   6. Warming stripes   - temperature stripes for the ticked scenarios (CCD-391)
 //   7. Actions           - copy link (share) and Download PDF (CCD-408)
-// Coastal counties also get a sea-level rise chart (CCD-407).
+// The sea-level section (CCD-407) is only shown for coastal counties.
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import '../styles/county.css';
@@ -282,28 +282,28 @@ export default function CountyDashboard() {
         </div>
       </section>
 
-      <section className="county-section" aria-labelledby="sea-level-heading">
-        <h2 id="sea-level-heading">
-          <SectionIcon name="seaLevel" />
-          Sea level
-        </h2>
-        {county.has_coastline && seaLevel?.baseline_period && (
-          <p className="county-page__sub">
-            Rise along {county.name}&apos;s coast compared with the {seaLevel.baseline_period.replace('-', '–')} average. Met Office UKCP18.
-          </p>
-        )}
-        <div className="county-page__sea">
-          <SeaLevelChart data={seaLevel} selected={selectedScenarios} />
-          <div>
-            <SeaLevelGauge data={seaLevel} selected={selectedScenarios} />
-            {county.has_coastline && (
+      {county.has_coastline && (
+        <section className="county-section" aria-labelledby="sea-level-heading">
+          <h2 id="sea-level-heading">
+            <SectionIcon name="seaLevel" />
+            Sea level
+          </h2>
+          {seaLevel?.baseline_period && (
+            <p className="county-page__sub">
+              Rise along {county.name}&apos;s coast compared with the {seaLevel.baseline_period.replace('-', '–')} average. Met Office UKCP18.
+            </p>
+          )}
+          <div className="county-page__sea">
+            <SeaLevelChart data={seaLevel} selected={selectedScenarios} />
+            <div>
+              <SeaLevelGauge data={seaLevel} selected={selectedScenarios} />
               <p>
                 <Link to={`${ROUTES.seaLevel}?county=${slug}`}>See flood maps for {county.name}</Link>
               </p>
-            )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 5. Everyday impacts (CCD-375). It loads its own data and follows the same scenario and
           period controls as the charts. */}
