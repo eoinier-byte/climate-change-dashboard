@@ -276,4 +276,9 @@
   .hero h1 {
     font-size: 2.375rem;
   }
+
+  /* The title wraps here, so keep room under "futures" for the wavy lines */
+  .hero__underlined {
+    margin-bottom: 1.25rem;
+  }
 }

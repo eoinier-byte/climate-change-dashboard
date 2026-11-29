@@ -296,6 +296,13 @@ describe('CountyDashboard', () => {
     expect(getSeaLevel).toHaveBeenCalledWith('cork');
   });
 
+  it('has no Sea level section for a county with no coastline', async () => {
+    getCounty.mockResolvedValue({ ...mockCork, has_coastline: false });
+    renderCounty();
+    await screen.findByRole('heading', { level: 1, name: 'Cork' });
+    expect(screen.queryByRole('heading', { name: 'Sea level' })).toBeNull();
+  });
+
   it('still shows the page if only the sea level fails to load', async () => {
     getSeaLevel.mockRejectedValue(new Error('API error 500 for /sea-level/cork/'));
     renderCounty();
