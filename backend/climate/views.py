@@ -6,7 +6,13 @@ from django.core.cache import cache
 from django.db.models import OuterRef, Subquery, Value
 from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+    inline_serializer,
+)
 from rest_framework import permissions, serializers, viewsets
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.generics import ListAPIView, RetrieveAPIView, get_object_or_404
@@ -28,13 +34,27 @@ from climate.serializers import (
     SeaLevelSeriesSerializer,
 )
 from common.cache import ClimateCacheKey
-from common.enums import Scenario
+from common.enums import Scenario, Season, Variable
 from common.serializers import CountySerializer
 from common.utils import validate_choice
 
 # Create your views here.
 
 
+@extend_schema_view(
+    list=extend_schema(
+        summary='List of counties',
+        description='The 26 counties of Ireland, sorted by name.',
+    ),
+    retrieve=extend_schema(
+        summary='One county',
+        description='One county with its present-day summary (baseline 1976-2005, annual).',
+        responses={
+            HTTPStatus.OK: CountyDetailSerializer,
+            HTTPStatus.NOT_FOUND: OpenApiResponse(description='Unknown county.'),
+        },
+    ),
+)
 class CountyViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = County.objects.order_by('name')
     lookup_field = 'slug'
@@ -44,13 +64,18 @@ class CountyViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class HealthView(APIView):
-    @extend_schema(responses={HTTPStatus.OK: inline_serializer('Health', {'status': serializers.CharField()})})
+    @extend_schema(
+        summary='Health check',
+        description='Answers {"status": "ok"} while the API is running.',
+        responses={HTTPStatus.OK: inline_serializer('Health', {'status': serializers.CharField()})},
+    )
     def get(self, request):
         return Response({'status': 'ok'})
 
 
 class MetaView(APIView):
     @extend_schema(
+        summary='Filter options',
         responses={HTTPStatus.OK: OpenApiTypes.OBJECT},
         description=(
             'Filter options read from the database: variables, scenarios, periods, seasons, '
@@ -85,12 +110,30 @@ class MetaView(APIView):
         return Response(data, status=HTTPStatus.OK)
 
 
+@extend_schema(
+    summary='Sea-level rise of a county',
+    description=(
+        'Projected sea-level rise every 10 years to 2100, one series per scenario. '
+        'Inland counties have no coastline and an empty series.'
+    ),
+    responses={
+        HTTPStatus.OK: SeaLevelSeriesSerializer,
+        HTTPStatus.NOT_FOUND: OpenApiResponse(description='Unknown county.'),
+    },
+)
 class SeaLevelView(RetrieveAPIView):
     queryset = County.objects.prefetch_related('sealevelprojections__data_source')
     serializer_class = SeaLevelSeriesSerializer
     lookup_field = 'slug'
 
 
+@extend_schema(
+    summary='Climate projections',
+    description=(
+        'Flat rows, one per county, variable, scenario, period and season, with the baseline value '
+        'and the change from it. Filter by county, variable, scenario, period and season.'
+    ),
+)
 class ClimateProjectionListView(ListAPIView):
     queryset = ClimateProjection.objects.select_related('county', 'data_source')
     serializer_class = ClimateProjectionSerializer
@@ -100,6 +143,25 @@ class ClimateProjectionListView(ListAPIView):
         return ClimateProjection.objects.with_baseline_value().select_related('county', 'data_source')
 
 
+@extend_schema(
+    summary='Map values for all counties',
+    description=(
+        'One value for each county for the chosen variable, scenario, period and season, '
+        'with the unit and the min and max for the map legend. All four parameters are required.'
+    ),
+    parameters=[
+        OpenApiParameter('variable', str, required=True, enum=Variable.values),
+        OpenApiParameter('scenario', str, required=True, enum=Scenario.values),
+        OpenApiParameter('period', str, required=True, description='Period, e.g. 2021-2050'),
+        OpenApiParameter('season', str, required=True, enum=Season.values),
+    ],
+    responses={
+        HTTPStatus.OK: MapSerializer,
+        HTTPStatus.BAD_REQUEST: OpenApiResponse(
+            description='A parameter is missing or invalid; lists the allowed values.'
+        ),
+    },
+)
 class MapView(ListAPIView):
     queryset = ClimateProjection.objects.select_related('county')
     serializer_class = MapSerializer
@@ -162,6 +224,17 @@ class MapView(ListAPIView):
         )
 
 
+@extend_schema(
+    summary='Climate impact indicators of a county',
+    description=(
+        'Everyday indicators (frost days, summer days, heating degree days, growing season length), '
+        'one row per indicator, scenario and period, including the baseline, with the change from it.'
+    ),
+    responses={
+        HTTPStatus.OK: ImpactIndicatorSerializer(many=True),
+        HTTPStatus.NOT_FOUND: OpenApiResponse(description='Unknown county.'),
+    },
+)
 class ImpactIndicatorListView(ListAPIView):
     serializer_class = ImpactIndicatorSerializer
     filterset_class = ImpactIndicatorFilterSet
@@ -231,6 +304,7 @@ class FloodViewSet(GenericViewSet):
         return {**super().get_serializer_context(), 'slug': self.kwargs.get('slug', '').lower()}
 
     @extend_schema(
+        summary='Counties with a flood map',
         responses={HTTPStatus.OK: CountySerializer(many=True)},
         description='Coastal counties that have a flood map, sorted by name.',
     )
@@ -239,6 +313,7 @@ class FloodViewSet(GenericViewSet):
         return Response(self.get_serializer(counties, many=True).data)
 
     @extend_schema(
+        summary='Flood map of a county',
         parameters=[OpenApiParameter('slug', str, OpenApiParameter.PATH, description='County slug, e.g. cork')],
         responses={
             HTTPStatus.OK: FloodDetailSerializer,
@@ -262,6 +337,7 @@ class CountyReportView(RetrieveAPIView):
     lookup_field = 'slug'
 
     @extend_schema(
+        summary='PDF report of a county',
         parameters=[
             OpenApiParameter(
                 'scenario',

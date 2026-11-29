@@ -35,6 +35,7 @@ env = environ.Env(
     EMAIL_HOST_USER=(str),
     EMAIL_HOST_PASSWORD=(str),
     EMAIL_USE_TLS=(bool),
+    ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
 )
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -52,7 +53,7 @@ SECRET_KEY = env('DJANGO_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DJANGO_DEBUG')
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 
 DOMAIN_NAME = env('DOMAIN_NAME')
 SITE_NAME = 'Ireland Climate Futures'
@@ -70,7 +71,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'debug_toolbar',
     'django.contrib.postgres',
     'rest_framework',
     'drf_spectacular',
@@ -92,8 +92,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'debug_toolbar.middleware.DebugToolbarMiddleware',
 ]
+
+if DEBUG:
+    INSTALLED_APPS += ['debug_toolbar']
+    MIDDLEWARE += ['debug_toolbar.middleware.DebugToolbarMiddleware']
 
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
@@ -251,6 +254,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 # this header, so Django builds https:// links (e.g. the flood map image URLs) instead of http:// ones.
 # Locally there is no Caddy and no header, so nothing changes. (CCD-246, docs/security.md row 2)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = not DEBUG and not TESTING
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SILENCED_SYSTEM_CHECKS = ['security.W021']
 
 # Email
 if DEBUG:
@@ -266,6 +273,12 @@ else:
 CELERY_BROKER_URL = f'redis://{env("REDIS_HOST")}:{env("REDIS_PORT")}/0'
 CELERY_TASK_ALWAYS_EAGER = TESTING or DEBUG
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_RESULT_EXTENDED = True
+CELERY_RESULT_EXTENDED = False
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TASK_TRACK_STARTED = True
+
+# Spectacular
+SPECTACULAR_SETTINGS = {
+    'TITLE': f'{SITE_NAME} API',
+    'VERSION': '1.0.0',
+}
