@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import useHomeMapView, { BASELINE_PERIOD, HOME_PERIODS } from '../hooks/useHomeMapView';
 import useMapData from '../hooks/useMapData';
 import { COUNTIES } from '../data/counties';
+import { FUTURES, RCP_NOTE } from '../data/futures';
 import { ROUTES, countyPath } from '../routes';
 import { SCENARIO_COLORS, SCENARIO_LABELS } from '../styles/scenarioColors';
 import CountyRanking from './CountyRanking';
@@ -22,38 +23,10 @@ import Icon from './Icon';
 import MapTile from './MapTile';
 import ShareImage from './ShareImage';
 import { valuesBySlug } from './homeMapData';
-import { sharedRange } from './mapColours';
-import { legendRange, WARM_GRADIENT } from './warmRamp';
+import { TEMPERATURE_SCALE, WARM_GRADIENT } from './warmRamp';
 import '../styles/home-maps.css';
 
 const SUGGESTED_COUNTY = 'cork';
-
-const FUTURES = [
-  {
-    value: 'rcp26',
-    name: 'The world cuts emissions',
-    lower: 'if the world cuts emissions',
-    blurb: 'strong action',
-    tip: 'Emissions peak soon and fall fast to near zero. The most hopeful future, close to the Paris Agreement goal of keeping warming well below 2 °C.',
-  },
-  {
-    value: 'rcp45',
-    name: 'A middle path',
-    lower: 'on a middle path',
-    blurb: 'some action',
-    tip: 'Emissions keep rising until around 2040, then slowly fall. Roughly where today’s climate policies would take us.',
-  },
-  {
-    value: 'rcp85',
-    name: 'Nothing is done',
-    lower: 'if nothing is done',
-    blurb: 'emissions keep rising',
-    tip: 'Emissions keep rising through the whole century with no climate policy. The high end of what scientists consider possible.',
-  },
-];
-
-const RCP_NOTE =
-  'RCP: Representative Concentration Pathway, the greenhouse-gas scenarios used by the IPCC. The number is the extra heating, in watts per square metre, by 2100.';
 
 // "2071-2100" -> "2071–2100"
 const periodText = (period) => period.replace('-', '–');
@@ -92,10 +65,6 @@ export default function HomeMaps({ hover, pinned, onHover, onPin }) {
   const temperature = { rcp26: answers.rcp26[shown], rcp45: answers.rcp45[shown], rcp85: answers.rcp85[shown] };
   const rainBaseline = useMapData('precipitation', 'baseline', BASELINE_PERIOD);
   const rain = useMapData('precipitation', view.scenario, view.period);
-
-  // The coolest and warmest maps of all set the colour scale, whatever is shown, so a warmer choice looks warmer
-  const range = sharedRange([baseline.data, answers.rcp85[1].data]);
-  const scale = legendRange(range);
 
   const before = valuesBySlug(baseline.data);
   const current = FUTURES.find((future) => future.value === view.scenario);
@@ -243,7 +212,7 @@ export default function HomeMaps({ hover, pinned, onHover, onPin }) {
               <MapTile
                 label={`Map of average yearly temperature by county, ${current.lower}, ${per}`}
                 answers={[temperature[view.scenario], baseline]}
-                range={scale ?? range}
+                range={TEMPERATURE_SCALE}
                 hover={hover}
                 pinned={pinned ?? SUGGESTED_COUNTY}
                 onHover={onHover}
@@ -259,13 +228,11 @@ export default function HomeMaps({ hover, pinned, onHover, onPin }) {
               )}
             </div>
 
-            {scale && (
-              <div className="explore__legend">
-                <span>{fixed(scale[0])} °C</span>
-                <span className="explore__gradient" style={{ background: WARM_GRADIENT }} aria-hidden="true" />
-                <span>{fixed(scale[1])} °C</span>
-              </div>
-            )}
+            <div className="explore__legend">
+              <span>{fixed(TEMPERATURE_SCALE[0])} °C</span>
+              <span className="explore__gradient" style={{ background: WARM_GRADIENT }} aria-hidden="true" />
+              <span>{fixed(TEMPERATURE_SCALE[1])} °C</span>
+            </div>
             <p className="explore__credit">
               County boundaries &copy; Tailte &Eacute;ireann, CC BY 4.0. Source: TRANSLATE.
             </p>

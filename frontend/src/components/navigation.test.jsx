@@ -82,6 +82,9 @@ describe('moving around the site', () => {
     expect(mainNav().getByRole('link', { name: 'Flooding' }).getAttribute('aria-current')).toBe('page');
     await user.click(mainNav().getByRole('link', { name: 'Login' }));
     expect(h1('Log in')).toBeTruthy();
-    expect(mainNav().getByRole('link', { name: 'Flooding' }).getAttribute('aria-current')).toBeNull();
+    // The account pages have only the logo, which goes home
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ireland Climate Futures' }).getAttribute('href')).toBe(ROUTES.home);
   });
 });

@@ -7,6 +7,18 @@ import { ROUTES } from '../routes';
 // Every route in the route table, plus an unknown URL
 const paths = [...Object.values(ROUTES).map((path) => path.replace(':slug', 'cork')), '/nope'];
 
+// The account pages have only the logo above the form (AuthShell), so no footer. These tests are signed out,
+// so /profile is here because it sends the visitor to the login page; signed in, it has the footer.
+const withoutFooter = [
+  ROUTES.login,
+  ROUTES.register,
+  ROUTES.profile,
+  ROUTES.forgotPassword,
+  ROUTES.recovery,
+  ROUTES.verifyEmail,
+  ROUTES.emailUpdated,
+];
+
 function renderAt(path) {
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -16,9 +28,14 @@ function renderAt(path) {
 }
 
 describe('footer', () => {
-  it.each(paths)('appears on %s', (path) => {
+  it.each(paths.filter((path) => !withoutFooter.includes(path)))('appears on %s', (path) => {
     renderAt(path);
     expect(screen.getByRole('contentinfo')).toBeTruthy();
+  });
+
+  it.each(withoutFooter)('does not appear on %s', (path) => {
+    renderAt(path);
+    expect(screen.queryByRole('contentinfo')).toBeNull();
   });
 
   it('links to the About page', () => {

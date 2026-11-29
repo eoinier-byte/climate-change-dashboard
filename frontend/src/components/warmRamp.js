@@ -30,9 +30,5 @@ export function warmColour(value, min, max) {
 // The same colours as a CSS gradient, for the legend bar
 export const WARM_GRADIENT = `linear-gradient(to right, ${WARM_RAMP.join(', ')})`;
 
-// The ends of the shared scale, rounded outwards to the nearest half degree so the legend reads cleanly.
-// Gives null when there is no usable range.
-export function legendRange(range) {
-  if (!range || !range.every(Number.isFinite) || range[1] <= range[0]) return null;
-  return [Math.floor(range[0] * 2) / 2, Math.ceil(range[1] * 2) / 2];
-}
+// The home page map's fixed scale in °C (design/Kit.dc.html), so a colour always means the same temperature
+export const TEMPERATURE_SCALE = [8.5, 13];

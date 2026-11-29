@@ -9,12 +9,12 @@
   isolation: isolate; /* keeps Leaflet's layers under the sticky nav bar */
 }
 
-.flood-map__map {
+.flood-map .flood-map__map {
   height: 26rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  /* The sea: anything that is not a county */
-  background: var(--color-bg);
+  /* The sea: anything that is not a county. Leaflet sets its own background, hence ".flood-map" twice over. */
+  background: #0b2540;
 }
 
 .flood-map__status {
@@ -78,7 +78,7 @@
 }
 
 @media (max-width: 40rem) {
-  .flood-map__map {
+  .flood-map .flood-map__map {
     height: 20rem;
   }
 }

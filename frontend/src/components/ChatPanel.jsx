@@ -171,14 +171,15 @@ export default function ChatPanel() {
     }
   }
 
-  // Questions to start with, shown on a county page before anything is asked
+  // Three questions to start with, shown before anything is asked. On a county page they are about that county
+  // (an inland county has no sea level to ask about).
   const suggestions = countyName
     ? [
         `How much warmer will ${countyName} get?`,
         'Will summers get hotter here?',
-        ...(isCoastal(county) ? [`How much will the sea rise in ${countyName}?`] : []),
+        isCoastal(county) ? `How much will the sea rise in ${countyName}?` : `Will ${countyName} get wetter?`,
       ]
-    : [];
+    : ['Which county will warm the most?', 'Will Irish winters get wetter?', 'How much will the sea rise in Cork?'];
 
   // A signed-out person who used up their questions: offer to sign in (the server's 429 says "Sign in…")
   const needsSignIn = error?.status === 429 && error.message.startsWith('Sign in');
@@ -188,7 +189,7 @@ export default function ChatPanel() {
       {!open && (
         <button type="button" className="chat-open" onClick={() => setOpen(true)}>
           <BoreasIcon size="small" />
-          Ask Boreas
+          <span className="chat-open__label">Ask Boreas</span>
         </button>
       )}
 
@@ -223,7 +224,7 @@ export default function ChatPanel() {
               Answers use the data on this site.
             </p>
 
-            {messages.length === 0 && suggestions.length > 0 && (
+            {messages.length === 0 && (
               <div className="chat-suggestions" role="group" aria-label="Try asking">
                 <p aria-hidden="true">Try asking</p>
                 {suggestions.map((question) => (

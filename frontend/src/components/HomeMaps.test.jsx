@@ -107,9 +107,9 @@ describe('HomeMaps', () => {
       'Map of average yearly temperature by county, on a middle path, 2071–2100',
     );
     expect(countyShape('Cork').getAttribute('aria-label')).toBe('Cork: 11.0 °C');
-    // One scale, from the baseline up to the warmest RCP8.5 value, rounded out to half degrees
-    expect(within(mapCard()).getByText('9.0 °C')).toBeTruthy();
-    expect(within(mapCard()).getByText('12.5 °C')).toBeTruthy();
+    // The scale is fixed, whatever the values are
+    expect(within(mapCard()).getByText('8.5 °C')).toBeTruthy();
+    expect(within(mapCard()).getByText('13.0 °C')).toBeTruthy();
   });
 
   it('asks for the temperature baseline once, every scenario in both periods, and rain for the one shown', async () => {

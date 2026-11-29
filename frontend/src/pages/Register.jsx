@@ -117,6 +117,7 @@ export default function Register() {
           id="register-password"
           name="password"
           type="password"
+          strength
           label="Password"
           hint={`At least ${MIN_PASSWORD_LENGTH} characters, not a common password.`}
           autoComplete="new-password"

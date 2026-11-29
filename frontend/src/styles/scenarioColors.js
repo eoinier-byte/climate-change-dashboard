@@ -25,3 +25,10 @@ export const SCENARIO_PLAIN_NAMES = {
   rcp45: 'Middle path',
   rcp85: 'If nothing is done',
 };
+
+// Shorter names, where space is tight: the county page's tick boxes and impact cards
+export const SCENARIO_SHORT_NAMES = {
+  rcp26: 'World cuts',
+  rcp45: 'Middle path',
+  rcp85: 'Nothing done',
+};

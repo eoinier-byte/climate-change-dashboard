@@ -1,6 +1,6 @@
-// Tests for the map colours: pale orange for the coolest value to dark red for the warmest.
+// Tests for the map colours: deep purple for the coolest value to pale yellow for the warmest.
 import { describe, expect, it } from 'vitest';
-import { legendRange, WARM_GRADIENT, WARM_RAMP, warmColour } from './warmRamp';
+import { WARM_GRADIENT, WARM_RAMP, warmColour } from './warmRamp';
 
 describe('warmColour', () => {
   it('gives the first colour for the lowest value and the last for the highest', () => {
@@ -39,19 +39,6 @@ describe('WARM_GRADIENT', () => {
   it('lists every colour of the ramp, from left to right', () => {
     expect(WARM_GRADIENT.startsWith('linear-gradient(to right')).toBe(true);
     WARM_RAMP.forEach((colour) => expect(WARM_GRADIENT).toContain(colour));
-  });
-});
-
-describe('legendRange', () => {
-  it('rounds the ends out to the nearest half degree', () => {
-    expect(legendRange([8.62, 12.71])).toEqual([8.5, 13]);
-    expect(legendRange([9, 12])).toEqual([9, 12]);
-  });
-
-  it('gives null when there is no usable range', () => {
-    expect(legendRange(null)).toBeNull();
-    expect(legendRange([10, 10])).toBeNull();
-    expect(legendRange([NaN, 12])).toBeNull();
   });
 });
 

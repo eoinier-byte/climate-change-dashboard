@@ -33,13 +33,6 @@ vi.mock('react-chartjs-2', () => ({
       data-lines={props.data.datasets.map((d) => d.label).join(',')}
     />
   ),
-  Bar: (props) => (
-    <div
-      data-testid="bar-chart"
-      aria-label={props['aria-label']}
-      data-lines={props.data.datasets.map((d) => d.label).join(',')}
-    />
-  ),
 }));
 
 // Shows the "?..." part of the current URL, so a test can check what the page wrote there
@@ -66,6 +59,12 @@ function renderCounty(slug = 'cork', search = '') {
     </MemoryRouter>,
   );
 }
+
+// The scenarios with a bar in one season of one set of season bars, e.g. "rcp26,rcp85"
+const seasonScenarios = () =>
+  screen
+    .getAllByRole('list', { name: 'Winter' })
+    .map((list) => [...list.querySelectorAll('li')].map((item) => item.dataset.scenario).join(','));
 
 describe('CountyDashboard', () => {
   // Start every test with fresh fakes that return Cork's data
@@ -172,7 +171,7 @@ describe('CountyDashboard', () => {
     expect(screen.getByText('1,369 mm')).toBeTruthy();
   });
 
-  it('shows the annual and seasonal charts for temperature and rainfall, and the sea-level chart', async () => {
+  it('shows the yearly charts and season bars for temperature and rainfall, and the sea-level chart', async () => {
     renderCounty();
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
@@ -184,20 +183,22 @@ describe('CountyDashboard', () => {
     ]);
 
     // Seasonal temperature (CCD-157) comes first, in the Temperature section
-    const barCharts = screen.getAllByTestId('bar-chart').map((chart) => chart.getAttribute('aria-label'));
-    expect(barCharts).toEqual([
+    const seasons = screen.getAllByRole('group', { name: /^Change in .* by season/ });
+    expect(seasons.map((group) => group.getAttribute('aria-label'))).toEqual([
       'Change in temperature by season in Cork, 2071-2100 (°C)',
       'Change in precipitation by season in Cork, 2071-2100 (%)',
     ]);
+    expect(screen.getByRole('group', { name: 'Sea-level rise by 2100' })).toBeTruthy();
   });
 
   it('shows all three scenarios on every chart to start with (CCD-158, CCD-165)', async () => {
     renderCounty();
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    const charts = [...screen.getAllByTestId('line-chart'), ...screen.getAllByTestId('bar-chart')];
-    expect(charts).toHaveLength(5); // 3 line charts (incl. sea level) + 2 bar charts
+    const charts = screen.getAllByTestId('line-chart');
+    expect(charts).toHaveLength(3); // temperature, rainfall and sea level
     charts.forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP4.5,RCP8.5'));
+    expect(seasonScenarios()).toEqual(['rcp26,rcp45,rcp85', 'rcp26,rcp45,rcp85']);
   });
 
   it('hides a scenario on every chart when its box is unticked', async () => {
@@ -207,8 +208,8 @@ describe('CountyDashboard', () => {
 
     await user.click(screen.getByRole('checkbox', { name: /RCP4\.5/ }));
 
-    const charts = [...screen.getAllByTestId('line-chart'), ...screen.getAllByTestId('bar-chart')];
-    charts.forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    screen.getAllByTestId('line-chart').forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    expect(seasonScenarios()).toEqual(['rcp26,rcp85', 'rcp26,rcp85']);
   });
 
   it('restores the scenarios from the URL (CCD-406)', async () => {
@@ -216,8 +217,8 @@ describe('CountyDashboard', () => {
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
     expect(screen.getByRole('checkbox', { name: /RCP4\.5/ }).checked).toBe(false);
-    const charts = [...screen.getAllByTestId('line-chart'), ...screen.getAllByTestId('bar-chart')];
-    charts.forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    screen.getAllByTestId('line-chart').forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    expect(seasonScenarios()).toEqual(['rcp26,rcp85', 'rcp26,rcp85']);
   });
 
   it('writes the scenarios into the URL when a box is unticked (CCD-406)', async () => {
@@ -235,16 +236,16 @@ describe('CountyDashboard', () => {
     renderCounty('cork');
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    // Default: end of century, so both seasonal charts are for 2071-2100
+    // Default: end of century, so both sets of season bars are for 2071-2100
     expect(screen.getByRole('radio', { name: '2071–2100' }).checked).toBe(true);
-    expect(screen.getAllByTestId('bar-chart')).toHaveLength(2);
+    expect(screen.getAllByRole('group', { name: /by season .*2071-2100/ })).toHaveLength(2);
 
     await user.click(screen.getByRole('radio', { name: '2021–2050' }));
 
     expect(screen.getByTestId('current-search').textContent).toBe('?period=2021-2050');
     // The mock data only has seasonal rows for 2071-2100, so 2021-2050 shows the "no data" message.
     // That proves the charts now ask for the chosen period.
-    expect(screen.queryAllByTestId('bar-chart')).toHaveLength(0);
+    expect(screen.queryAllByRole('group', { name: /by season/ })).toHaveLength(0);
     expect(screen.getAllByText('No seasonal data is available for this selection.')).toHaveLength(2);
   });
 

@@ -1,7 +1,7 @@
 // County dashboard page, e.g. /county/cork (CCD-148, CCD-149).
 // Loads the county (CCD-142) and its projection rows (CCD-143) from the API,
-// then shows today's climate and the temperature and rainfall charts,
-// each with an annual line chart and a seasonal bar chart (CCD-157).
+// then shows today's climate and the temperature and rainfall sections,
+// each with the scenario figures, an annual line chart and the seasons as bars (CCD-157).
 // The "Switch county" search box switches every chart to another county (CCD-159, CCD-166).
 // The "Show scenarios" tick boxes show or hide scenarios on every chart (CCD-158, CCD-165),
 // and the period choice sets which period the seasonal charts show. Both are kept in the URL
@@ -34,7 +34,9 @@ import ProjectionChart from '../components/ProjectionChart';
 import PeriodFilter from '../components/PeriodFilter';
 import ScenarioFilter from '../components/ScenarioFilter';
 import SeaLevelChart from '../components/SeaLevelChart';
-import SeasonalChart from '../components/SeasonalChart';
+import SeaLevelGauge from '../components/SeaLevelGauge';
+import SeasonBars from '../components/SeasonBars';
+import SeriesFigures from '../components/SeriesFigures';
 import SectionIcon from '../components/SectionIcon';
 import ShareLink from '../components/ShareLink';
 import ShareableStripes from '../components/ShareableStripes';
@@ -237,7 +239,15 @@ export default function CountyDashboard() {
         <ShareLink />
       </div>
 
-      <AskBoreas countyName={county.name} coastal={county.has_coastline} />
+      <AskBoreas
+        title={`Ask Boreas about ${county.name}`}
+        text={`The north wind has seen this ${county.has_coastline ? 'coast' : 'county'} for a long time. Ask in your own words.`}
+        questions={[
+          county.has_coastline ? `Will ${county.name} flood more often?` : `Will ${county.name} get fewer frosty days?`,
+          `How will summers feel in ${county.name}?`,
+          `Is ${county.name} getting wetter?`,
+        ]}
+      />
 
       {/* 3. Climate twin (CCD-373). It loads its own data and follows the same scenario and period
           controls as the charts. */}
@@ -246,31 +256,33 @@ export default function CountyDashboard() {
         <ClimateAnalogue slug={slug} countyName={county.name} selected={selectedScenarios} period={period} />
       </CountySlot>
 
-      <section aria-labelledby="temperature-heading">
+      <section className="county-section" aria-labelledby="temperature-heading">
         <h2 id="temperature-heading">
           <SectionIcon name="temperature" />
           Temperature
         </h2>
         <p className="county-page__sub">Average yearly temperature, and how much each season warms.</p>
         <div className="county-page__charts">
+          <SeriesFigures series={temperature} period={period} />
           <ProjectionChart data={temperature} />
-          <SeasonalChart rows={seasonalTemperature} countyName={county.name} />
+          <SeasonBars rows={seasonalTemperature} countyName={county.name} />
         </div>
       </section>
 
-      <section aria-labelledby="rainfall-heading">
+      <section className="county-section" aria-labelledby="rainfall-heading">
         <h2 id="rainfall-heading">
           <SectionIcon name="rainfall" />
           Rainfall
         </h2>
         <p className="county-page__sub">Total rain in a year, and how each season gets wetter or drier.</p>
         <div className="county-page__charts">
+          <SeriesFigures series={precipitation} period={period} />
           <ProjectionChart data={precipitation} />
-          <SeasonalChart rows={seasonalPrecipitation} countyName={county.name} />
+          <SeasonBars rows={seasonalPrecipitation} countyName={county.name} />
         </div>
       </section>
 
-      <section aria-labelledby="sea-level-heading">
+      <section className="county-section" aria-labelledby="sea-level-heading">
         <h2 id="sea-level-heading">
           <SectionIcon name="seaLevel" />
           Sea level
@@ -280,12 +292,17 @@ export default function CountyDashboard() {
             Rise along {county.name}&apos;s coast compared with the {seaLevel.baseline_period.replace('-', '–')} average. Met Office UKCP18.
           </p>
         )}
-        <SeaLevelChart data={seaLevel} selected={selectedScenarios} />
-        {county.has_coastline && (
-          <p>
-            <Link to={`${ROUTES.seaLevel}?county=${slug}`}>See flood maps for {county.name}</Link>
-          </p>
-        )}
+        <div className="county-page__sea">
+          <SeaLevelChart data={seaLevel} selected={selectedScenarios} />
+          <div>
+            <SeaLevelGauge data={seaLevel} selected={selectedScenarios} />
+            {county.has_coastline && (
+              <p>
+                <Link to={`${ROUTES.seaLevel}?county=${slug}`}>See flood maps for {county.name}</Link>
+              </p>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* 5. Everyday impacts (CCD-375). It loads its own data and follows the same scenario and

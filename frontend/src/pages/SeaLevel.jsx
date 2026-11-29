@@ -7,12 +7,14 @@
 //
 // Sections:
 //   1. Header        - title, link to the county page, and one link for each coastal county
+//                      The county links are one row that scrolls sideways; then the "Ask Boreas" strip.
 //   2. Flood map     - the flood layer with a sea-level slider and km² counter (FloodMap, CCD-377)
-//   3. Rise          - the "Show scenarios" tick boxes (CCD-174), the 2050 and 2100 cards (CCD-171, CCD-172)
-//                      and the sea-level rise chart from 2020 to 2100 (SeaLevelChart, CCD-407)
+//   3. Rise          - the "Show scenarios" tick boxes (CCD-174), the sea-level rise chart from 2020 to 2100
+//                      (SeaLevelChart, CCD-407) with the 2050 and 2100 figures beside it (CCD-171, CCD-172)
 //   4. Notes         - how to read the flood map
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import AskBoreas from '../components/AskBoreas';
 import ErrorMessage from '../components/ErrorMessage';
 import FloodMap from '../components/FloodMap';
 import Loading from '../components/Loading';
@@ -72,6 +74,14 @@ export default function SeaLevel() {
     };
   }, [slug, attempt]);
 
+  // Scrolls the row of county links so the chosen one can be seen, without moving the page
+  const countiesRef = useRef(null);
+  useEffect(() => {
+    const row = countiesRef.current;
+    const link = row?.querySelector('[aria-current="true"]');
+    if (link) row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
+  }, [slug]);
+
   // Writes one setting into the URL, or removes it when it is empty.
   // replace: true changes the current history entry, so Back leaves the page.
   function updateParam(name, value) {
@@ -115,7 +125,7 @@ export default function SeaLevel() {
       </p>
 
       {/* replace: Back leaves the page rather than stepping through every county */}
-      <nav className="sea-level-page__counties" aria-label="Coastal county">
+      <nav ref={countiesRef} className="sea-level-page__counties" aria-label="Coastal county">
         {COASTAL_COUNTIES.map((county) => (
           <Link
             key={county.slug}
@@ -127,6 +137,12 @@ export default function SeaLevel() {
           </Link>
         ))}
       </nav>
+
+      <AskBoreas
+        title={`Ask Boreas about ${countyName}’s coast`}
+        text="He has watched this sea from above for a long time."
+        questions={[`Will ${countyName} flood more often?`, `What would +0.5 m of sea mean for ${countyName}?`]}
+      />
 
       {/* 2. Flood map: which land could flood at each sea level, 0 to 2 m.
           It loads its own data, so it shows even if the sea-level numbers below fail. */}
@@ -159,12 +175,12 @@ export default function SeaLevel() {
 
         {!loading && result.data && (
           <div className="sea-level-page__rise">
+            <SeaLevelChart data={result.data} selected={selected} />
             <div className="sea-level-page__cards">
               {CARD_YEARS.map((year) => (
                 <SeaLevelCard key={year} data={result.data} year={year} selected={selected} />
               ))}
             </div>
-            <SeaLevelChart data={result.data} selected={selected} />
           </div>
         )}
       </section>

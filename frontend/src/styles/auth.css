@@ -402,3 +402,137 @@
   flex: 1;
   min-width: 0;
 }
+
+/* Password fields: the show/hide button sits inside the box */
+.auth-field__box {
+  position: relative;
+  display: grid;
+}
+
+.auth-field__box--password input {
+  padding-right: 3rem;
+}
+
+.auth-field__eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5625rem;
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.auth-field__eye:hover {
+  background: var(--color-raised);
+  color: var(--color-text);
+}
+
+.auth-field__eye:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Password strength: four steps, coral, then amber, then green */
+.auth-meter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-top: var(--space-1);
+}
+
+.auth-meter span {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--color-border);
+}
+
+.auth-meter span.is-on {
+  background: var(--color-rcp45);
+}
+
+.auth-meter--1 span.is-on {
+  background: var(--color-rcp85);
+}
+
+.auth-meter--4 span.is-on {
+  background: var(--color-rcp26);
+}
+
+/* The account pages' own header: the logo top left, with a soft glow behind it (design/Auth.dc.html) */
+.auth-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--max-width);
+  min-height: 5rem;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.auth-header::before {
+  content: '';
+  position: absolute;
+  top: -18.75rem;
+  left: -16.25rem;
+  z-index: -1;
+  width: 48.75rem;
+  height: 42.5rem;
+  background: radial-gradient(circle at 50% 50%, rgb(143 208 240 / 0.2) 0%, rgb(143 208 240 / 0.08) 22%, rgb(242 177 76 / 0.05) 36%, rgb(255 122 110 / 0.025) 48%, transparent 64%);
+  pointer-events: none;
+}
+
+.auth-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Phones: the header stays put, because the "Ask Boreas" button sits in its top corner (chat.css) */
+@media (max-width: 48rem) {
+  .auth-header {
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    min-height: 4rem;
+    background: var(--color-bg);
+  }
+
+  .auth-header::before {
+    content: none;
+  }
+}
+
+/* Tighter spacing, so the whole form fits on the first screen */
+.app > main.auth-page {
+  align-content: center;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-6);
+}
+
+.auth-page h1 {
+  margin-top: 0;
+}
+
+.auth-page .auth-form {
+  gap: 0.875rem;
+}
+
+.auth-page .auth-perks__map {
+  height: clamp(6rem, 22vh, 14rem);
+}

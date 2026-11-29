@@ -24,6 +24,7 @@ export const INDICATORS = [
     icon: 'sun',
     label: 'Hot days',
     explain: 'Days a year when the temperature goes above 25 °C.',
+    tint: '#ff7a6e',
     kind: 'days',
     decimals: 1, // small numbers (about 2 a year today), so keep one decimal
   },
@@ -32,6 +33,7 @@ export const INDICATORS = [
     icon: 'frost',
     label: 'Frost days',
     explain: 'Days a year when the temperature drops below 0 °C.',
+    tint: '#8fd0f0',
     kind: 'days',
     decimals: 0,
   },
@@ -40,6 +42,7 @@ export const INDICATORS = [
     icon: 'grow',
     label: 'Growing season',
     explain: 'How many days a year the growing season lasts, while it stays above 5 °C.',
+    tint: '#5cc8a0',
     kind: 'days',
     decimals: 0,
   },
@@ -49,7 +52,8 @@ export const INDICATORS = [
     label: 'Heating need',
     explain:
       'How much homes need heating: how far each day is below 15.5 °C, added up over the year. ' +
-      'Shown as a percentage change, not a number of days.',
+      "The bars show it as a share of today's need, not a number of days.",
+    tint: '#f2b14c',
     kind: 'percent',
     decimals: 0,
   },
@@ -98,11 +102,18 @@ function projectionText(indicator, baseline, projected) {
   return `${futureText}, ${formatNumber(Math.abs(difference), indicator.decimals)} ${fewerOrMore} than today`;
 }
 
+// What is written beside a bar: a number of days, or the heating need as a share of today's
+function barText(indicator, baseline, value) {
+  if (indicator.kind === 'percent') return `${Math.round((value / baseline) * 100)}%`;
+  return formatNumber(roundTo(value, indicator.decimals), indicator.decimals);
+}
+
 // Builds the cards for the chosen period and the ticked scenarios.
 //   rows      - the list from getImpacts(slug)
 //   period    - e.g. '2071-2100'
 //   scenarios - the ticked scenarios in order, e.g. ['rcp26', 'rcp85']
-// Returns e.g. [{ code, label, explain, today, projections: [{ scenario, scenarioLabel, text }] }]
+// Returns e.g. [{ code, label, explain, today, todayBar, projections: [{ scenario, scenarioLabel, text, bar }] }]
+// where a bar is { text, width }: width is its share (0 to 100) of the card's biggest figure
 export function buildImpacts(rows, period, scenarios) {
   const cards = [];
 
@@ -127,6 +138,7 @@ export function buildImpacts(rows, period, scenarios) {
         scenario,
         scenarioLabel: SCENARIO_LABELS[scenario],
         text: projectionText(indicator, Number(row.baseline_value), Number(row.projected_value)),
+        value: Number(row.projected_value),
       });
     }
 
@@ -134,13 +146,23 @@ export function buildImpacts(rows, period, scenarios) {
     if (projections.length === 0) continue;
 
     // Every row carries the same baseline (1976-2005 average), so take it from the first one
+    const baseline = Number(periodRows[0].baseline_value);
+    const biggest = Math.max(baseline, ...projections.map((line) => line.value));
+    const bar = (value) => ({
+      text: barText(indicator, baseline, value),
+      width: biggest > 0 ? (Math.max(0, value) / biggest) * 100 : 0,
+    });
+
     cards.push({
       code: indicator.code,
       icon: indicator.icon,
+      tint: indicator.tint,
+      unit: indicator.kind === 'percent' ? '% of today' : 'days a year',
       label: indicator.label,
       explain: indicator.explain,
-      today: todayText(indicator, Number(periodRows[0].baseline_value)),
-      projections,
+      today: todayText(indicator, baseline),
+      todayBar: bar(baseline),
+      projections: projections.map(({ value, ...line }) => ({ ...line, bar: bar(value) })),
     });
   }
 

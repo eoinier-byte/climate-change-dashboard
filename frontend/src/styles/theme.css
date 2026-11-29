@@ -29,7 +29,7 @@
   --color-rcp45: #f2b14c;
   --color-rcp85: #ff7a6e;
 
-  /* The two counties when comparing counties: keep in sync with COUNTY_COLOURS in components/compareData.js */
+  /* The two counties when comparing counties: used by styles/compare.css */
   --color-county1: #8fd0f0;
   --color-county2: #c3a6ff;
 
@@ -51,6 +51,7 @@
   --radius-lg: 1.125rem;
   --shadow: 0 8px 24px rgb(0 0 0 / 0.45);
   --max-width: 72rem;
+  --tabbar-height: 4.25rem;
 }
 
 *,

@@ -85,10 +85,16 @@ describe('FloodMap', () => {
     expect(screen.getByText(/Tailte Éireann, licensed CC BY 4\.0/)).toBeTruthy();
   });
 
-  it('zooms the map to the corners of the flood layer', async () => {
+  it('zooms the map to the county outline', async () => {
     renderMap();
     await screen.findByRole('slider', { name: /Sea level rise/ });
-    expect(fakeMap.fitBounds).toHaveBeenCalledWith(mockFlood('cork').bounds, { animate: false });
+    const [[[south, west], [north, east]], options] = fakeMap.fitBounds.mock.calls.at(-1);
+    // County Cork lies between these latitudes and longitudes
+    expect(south).toBeGreaterThan(51.3);
+    expect(north).toBeLessThan(52.5);
+    expect(west).toBeGreaterThan(-10.4);
+    expect(east).toBeLessThan(-7.7);
+    expect(options).toEqual({ animate: false, padding: [12, 12] });
   });
 
   it('shows an error with Retry, and loads again when Retry is pressed', async () => {

@@ -126,6 +126,7 @@ export default function ResetPassword() {
           id="reset-new"
           name="new_password"
           type="password"
+          strength
           label="New password"
           hint="At least 8 characters, not a common password, not only numbers."
           autoComplete="new-password"

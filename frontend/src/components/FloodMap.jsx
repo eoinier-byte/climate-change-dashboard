@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { GeoJSON, ImageOverlay, MapContainer, Pane, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import boundaries from '../data/countyBoundaries.json';
@@ -29,17 +29,31 @@ const DEFAULT_SCENARIO = 'rcp45';
 const DEFAULT_YEAR = 2100;
 
 // Leaflet draws with SVG attributes, which cannot read CSS variables, so these are plain colours.
-// The chosen county gets a bright outline; the others are faint, so the eye goes to the right place.
-const SELECTED_STYLE = { color: '#e7eff1', weight: 2, fillColor: '#14232a', fillOpacity: 1 };
-const OTHER_STYLE = { color: '#2b4550', weight: 1, fillColor: '#14232a', fillOpacity: 1 };
+// Land is green against the blue sea (flood-map.css). The chosen county is lighter with a bright outline;
+// the others are dimmer, so the eye goes to the right place.
+const SELECTED_STYLE = { color: '#e7eff1', weight: 2, fillColor: '#34493c', fillOpacity: 1 };
+const OTHER_STYLE = { color: '#41574b', weight: 1, fillColor: '#222f29', fillOpacity: 1 };
 
-// Zooms the map to the flood layer's corners. Leaflet only does this once, when the map is created,
+// The corners of one county's outline, as [[south, west], [north, east]]
+function countyBounds(slug) {
+  const feature = boundaries.features.find((entry) => entry.properties.slug === slug);
+  // Coordinates are nested [longitude, latitude] pairs; flatten them down to the pairs
+  const points = feature.geometry.coordinates.flat(feature.geometry.type === 'MultiPolygon' ? 2 : 1);
+  const lngs = points.map(([lng]) => lng);
+  const lats = points.map(([, lat]) => lat);
+  return [
+    [Math.min(...lats), Math.min(...lngs)],
+    [Math.max(...lats), Math.max(...lngs)],
+  ];
+}
+
+// Zooms the map to the county's corners. Leaflet only does this once, when the map is created,
 // so this runs again whenever the corners change.
 function FitToBounds({ bounds }) {
   const map = useMap();
   useEffect(() => {
     map.invalidateSize();
-    map.fitBounds(bounds, { animate: false });
+    map.fitBounds(bounds, { animate: false, padding: [12, 12] });
   }, [map, bounds]);
   return null;
 }
@@ -61,6 +75,9 @@ export default function FloodMap({ slug, countyName, seaLevel = null }) {
   const [mode, setMode] = useState('level');
   const [scenario, setScenario] = useState(DEFAULT_SCENARIO);
   const [year, setYear] = useState(DEFAULT_YEAR);
+
+  // Kept the same between renders, so the map is only re-fitted when the county changes
+  const view = useMemo(() => countyBounds(slug), [slug]);
 
   // Load the county's flood layers whenever the county changes (or Retry is pressed)
   useEffect(() => {
@@ -120,14 +137,14 @@ export default function FloodMap({ slug, countyName, seaLevel = null }) {
         {data ? (
           <MapContainer
             className="flood-map__map"
-            bounds={data.bounds}
-            zoomSnap={0.25}
+            bounds={view}
+            zoomSnap={0.1}
             minZoom={6}
             maxZoom={12}
             scrollWheelZoom={false}
             attributionControl={false}
           >
-            <FitToBounds bounds={data.bounds} />
+            <FitToBounds bounds={view} />
             {/* key={slug}: Leaflet keeps the first style it is given, so draw the outlines again for a new county */}
             <GeoJSON
               key={slug}

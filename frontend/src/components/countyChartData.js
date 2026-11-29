@@ -71,9 +71,9 @@ export function buildSeries(rows, countyName, variable, season = 'annual') {
   };
 }
 
-// The rows SeasonalChart needs: one variable for each season in one future period,
+// The rows SeasonBars needs: one variable for each season in one future period,
 // e.g. seasonalRows(rows, 'temperature').
-// The baseline rows are left out because SeasonalChart only shows the scenarios.
+// The baseline rows are left out because SeasonBars only shows the scenarios.
 export function seasonalRows(rows, variable = 'precipitation', period = SEASONAL_PERIOD) {
   return rows.filter(
     (row) =>

@@ -1,26 +1,18 @@
-// The "Ask Boreas about {county}" card on the county page (design/County.dc.html). Each button sends its
-// question to the chat panel.
+// The "Ask Boreas about ..." strip on the county page and the Flooding page (design/County.dc.html and
+// Flooding.dc.html). Each button sends its question to the chat panel.
 //
-// Props: countyName, e.g. "Cork"; coastal, true when the county has a coastline
+// Props: title; text, the line under it; questions, the button labels, which are also what is asked
 import BoreasIcon from './BoreasIcon';
 import { askBoreas } from './boreasEvents';
 import '../styles/ask-boreas.css';
 
-export default function AskBoreas({ countyName, coastal }) {
-  const questions = [
-    coastal ? `Will ${countyName} flood more often?` : `Will ${countyName} get fewer frosty days?`,
-    `How will summers feel in ${countyName}?`,
-    `Is ${countyName} getting wetter?`,
-  ];
-
+export default function AskBoreas({ title, text, questions }) {
   return (
-    <div className="ask-boreas" role="group" aria-label={`Ask Boreas about ${countyName}`}>
+    <div className="ask-boreas" role="group" aria-label={title}>
       <BoreasIcon size="large" />
       <div>
-        <p className="ask-boreas__title">Ask Boreas about {countyName}</p>
-        <p className="ask-boreas__text">
-          The north wind has seen this {coastal ? 'coast' : 'county'} for a long time. Ask in your own words.
-        </p>
+        <p className="ask-boreas__title">{title}</p>
+        <p className="ask-boreas__text">{text}</p>
       </div>
       <div className="ask-boreas__questions">
         {questions.map((question) => (

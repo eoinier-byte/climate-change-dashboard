@@ -63,7 +63,7 @@ describe('ChatPanel', () => {
     const user = userEvent.setup();
     renderWithRouter(
       <>
-        <AskBoreas countyName="Cork" coastal />
+        <AskBoreas title="Ask Boreas about Cork" text="Ask in your own words." questions={['Is Cork getting wetter?']} />
         <ChatPanel />
       </>,
       { url: '/county/cork' },
@@ -89,6 +89,14 @@ describe('ChatPanel', () => {
     await user.click(screen.getByRole('button', { name: 'How much will the sea rise in Cork?' }));
     expect(vi.mocked(sendChat).mock.calls[0][0]).toEqual([{ role: 'user', content: 'How much will the sea rise in Cork?' }]);
     expect(screen.queryByRole('group', { name: 'Try asking' })).toBeNull();
+  });
+
+  it('offers three questions to start with on any other page', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<ChatPanel />, { url: '/about' });
+    await user.click(screen.getByRole('button', { name: 'Ask Boreas' }));
+
+    expect(within(screen.getByRole('group', { name: 'Try asking' })).getAllByRole('button')).toHaveLength(3);
   });
 
   it('opens with the county name on a county page, and closes with × or Escape', async () => {

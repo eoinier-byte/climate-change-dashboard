@@ -25,6 +25,30 @@
   border-color: var(--color-primary);
 }
 
+/* Phones: an icon-only button in the sticky nav bar, so it never covers the page's text */
+@media (max-width: 48rem) {
+  .chat-open {
+    top: 0.625rem;
+    right: var(--space-3);
+    bottom: auto;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* Hidden from sight, still the button's name for screen readers */
+  .chat-open__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .chat-open:focus-visible,
 .chat-close:focus-visible,
 .chat-form button:focus-visible,

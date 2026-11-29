@@ -22,7 +22,7 @@ export default function CountySlot({ name, title, icon, story, children }) {
     if (!import.meta.env.DEV) return null;
 
     return (
-      <section className="county-slot county-slot--empty" data-slot={name} aria-labelledby={headingId}>
+      <section className="county-section county-slot county-slot--empty" data-slot={name} aria-labelledby={headingId}>
         <h2 id={headingId}>
           {icon && <SectionIcon name={icon} />}
           {title}
@@ -35,7 +35,7 @@ export default function CountySlot({ name, title, icon, story, children }) {
   }
 
   return (
-    <section className="county-slot" data-slot={name} aria-labelledby={headingId}>
+    <section className="county-section county-slot" data-slot={name} aria-labelledby={headingId}>
       <h2 id={headingId}>
         {icon && <SectionIcon name={icon} />}
         {title}
