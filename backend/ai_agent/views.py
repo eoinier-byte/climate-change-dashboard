@@ -30,6 +30,12 @@ class ChatView(APIView):
         super().throttled(request, wait)
 
     @extend_schema(
+        summary='Chat with the climate assistant',
+        description=(
+            'Sends the conversation to the AI climate assistant (Boreas) and streams its answer. '
+            'The assistant looks up the climate data it needs and lists its sources at the end. '
+            'Guests have a lower message limit than signed-in users.'
+        ),
         request=ChatSerializer,
         responses={
             HTTPStatus.OK: OpenApiResponse(

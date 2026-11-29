@@ -1,11 +1,15 @@
 openapi: 3.0.3
 info:
-  title: ''
-  version: 0.0.0
+  title: Ireland Climate Futures API
+  version: 1.0.0
 paths:
   /api/agent/chat/:
     post:
       operationId: agent_chat_create
+      description: Sends the conversation to the AI climate assistant (Boreas) and
+        streams its answer. The assistant looks up the climate data it needs and lists
+        its sources at the end. Guests have a lower message limit than signed-in users.
+      summary: Chat with the climate assistant
       tags:
       - agent
       requestBody:
@@ -33,9 +37,57 @@ paths:
           description: Invalid messages or context.
         '429':
           description: Over the chat limit.
+  /api/agent/commentary/{county}/{scenario}/:
+    get:
+      operationId: agent_commentary_retrieve
+      description: A short plain-language summary written by Claude from the county
+        data for one emissions scenario. Generated once and cached; a failed or unfinished
+        reply is not cached. CCD-197.
+      summary: AI-generated climate summary of a county
+      parameters:
+      - in: path
+        name: county
+        schema:
+          type: string
+        description: County slug, e.g. cork
+        required: true
+      - in: path
+        name: scenario
+        schema:
+          type: string
+          enum:
+          - rcp26
+          - rcp45
+          - rcp85
+        description: Emissions scenario of the summary.
+        required: true
+      tags:
+      - agent
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountyCommentary'
+          description: ''
+        '400':
+          description: Unknown scenario, or the baseline.
+        '404':
+          description: Unknown county.
+        '429':
+          description: Over the commentary limit.
+        '503':
+          description: The summary could not be written (API error, timeout or unfinished
+            reply).
   /api/auth/csrf/:
     get:
       operationId: auth_csrf_retrieve
+      description: Sets the csrftoken cookie. Call it before register, login and other
+        POST requests.
+      summary: Get a CSRF cookie
       tags:
       - auth
       security:
@@ -51,6 +103,8 @@ paths:
   /api/auth/favourites/:
     get:
       operationId: auth_favourites_list
+      description: Favourite counties of the signed-in user, sorted by name.
+      summary: Favourite counties
       tags:
       - auth
       security:
@@ -66,6 +120,9 @@ paths:
           description: ''
     post:
       operationId: auth_favourites_create
+      description: Adds a county to the favourites by its slug. Adding it twice changes
+        nothing.
+      summary: Add a favourite county
       tags:
       - auth
       requestBody:
@@ -96,6 +153,8 @@ paths:
   /api/auth/favourites/{slug}/:
     delete:
       operationId: auth_favourites_destroy
+      description: Removes a county from the favourites.
+      summary: Remove a favourite county
       parameters:
       - in: path
         name: slug
@@ -114,6 +173,8 @@ paths:
   /api/auth/login/:
     post:
       operationId: auth_login_create
+      description: Signs the user in with email and password and starts a session.
+      summary: Sign in
       tags:
       - auth
       requestBody:
@@ -136,11 +197,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserLogin'
+                $ref: '#/components/schemas/Detail'
           description: ''
+        '400':
+          description: Wrong email or password.
+        '403':
+          description: Missing CSRF token.
+        '429':
+          description: Over the login limit.
   /api/auth/logout/:
     post:
       operationId: auth_logout_create
+      description: Ends the session of the signed-in user.
+      summary: Sign out
       tags:
       - auth
       security:
@@ -155,6 +224,8 @@ paths:
   /api/auth/profile/me/:
     get:
       operationId: auth_profile_me_retrieve
+      description: The profile of the signed-in user.
+      summary: Current user
       tags:
       - auth
       security:
@@ -169,6 +240,8 @@ paths:
   /api/auth/profile/me/change-avatar/:
     put:
       operationId: auth_profile_me_change_avatar_update
+      description: Replaces the profile photo with the uploaded image.
+      summary: Upload a profile photo
       tags:
       - auth
       requestBody:
@@ -194,6 +267,8 @@ paths:
           description: ''
     patch:
       operationId: auth_profile_me_change_avatar_partial_update
+      description: Replaces the profile photo with the uploaded image.
+      summary: Upload a profile photo
       tags:
       - auth
       requestBody:
@@ -219,6 +294,9 @@ paths:
   /api/auth/profile/me/change-email/:
     put:
       operationId: auth_profile_me_change_email_update
+      description: Saves the new address as pending and sends a confirmation link
+        to it. The email changes only after the link is opened.
+      summary: Change the email
       tags:
       - auth
       requestBody:
@@ -236,14 +314,17 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
+        '202':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdateEmail'
+                $ref: '#/components/schemas/ChangeEmailResponse'
           description: ''
     patch:
       operationId: auth_profile_me_change_email_partial_update
+      description: Saves the new address as pending and sends a confirmation link
+        to it. The email changes only after the link is opened.
+      summary: Change the email
       tags:
       - auth
       requestBody:
@@ -260,15 +341,18 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
+        '202':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdateEmail'
+                $ref: '#/components/schemas/ChangeEmailResponse'
           description: ''
   /api/auth/profile/me/change-password/:
     put:
       operationId: auth_profile_me_change_password_update
+      description: Changes the password after checking the current one. The user stays
+        signed in.
+      summary: Change the password
       tags:
       - auth
       requestBody:
@@ -290,10 +374,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdatePassword'
+                $ref: '#/components/schemas/Detail'
           description: ''
     patch:
       operationId: auth_profile_me_change_password_partial_update
+      description: Changes the password after checking the current one. The user stays
+        signed in.
+      summary: Change the password
       tags:
       - auth
       requestBody:
@@ -314,11 +401,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UpdatePassword'
+                $ref: '#/components/schemas/Detail'
           description: ''
   /api/auth/profile/me/delete/:
     delete:
       operationId: auth_profile_me_delete_destroy
+      description: Signs the user out and deletes the account with its favourites.
+      summary: Delete the account
       tags:
       - auth
       security:
@@ -329,6 +418,8 @@ paths:
   /api/auth/profile/me/delete-avatar/:
     delete:
       operationId: auth_profile_me_delete_avatar_destroy
+      description: Removes the profile photo, if there is one.
+      summary: Delete the profile photo
       tags:
       - auth
       security:
@@ -339,6 +430,9 @@ paths:
   /api/auth/profile/me/update/:
     put:
       operationId: auth_profile_me_update_update
+      description: Changes the profile fields. PATCH changes only the fields sent,
+        PUT needs all of them.
+      summary: Update the profile
       tags:
       - auth
       requestBody:
@@ -364,6 +458,9 @@ paths:
           description: ''
     patch:
       operationId: auth_profile_me_update_partial_update
+      description: Changes the profile fields. PATCH changes only the fields sent,
+        PUT needs all of them.
+      summary: Update the profile
       tags:
       - auth
       requestBody:
@@ -389,6 +486,10 @@ paths:
   /api/auth/recovery/:
     post:
       operationId: auth_recovery_create
+      description: Sends a password reset link if an account with this email exists.
+        The answer is the same either way, so it does not reveal which emails are
+        registered.
+      summary: Request a password reset
       tags:
       - auth
       requestBody:
@@ -411,11 +512,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResetEmail'
+                $ref: '#/components/schemas/Detail'
           description: ''
   /api/auth/register/:
     post:
       operationId: auth_register_create
+      description: Creates an account, signs the user in and sends an email to verify
+        the address.
+      summary: Register
       tags:
       - auth
       requestBody:
@@ -434,15 +538,24 @@ paths:
       - cookieAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserRegister'
+                $ref: '#/components/schemas/Detail'
           description: ''
+        '400':
+          description: Invalid or already used email, or a weak password.
+        '403':
+          description: Missing CSRF token.
+        '429':
+          description: Over the register limit.
   /api/auth/reset/{user_id}/{code}/:
     get:
       operationId: auth_reset_retrieve
+      description: Tells whether the reset link is still valid before the user types
+        a new password.
+      summary: Check a password reset link
       parameters:
       - in: path
         name: code
@@ -465,10 +578,25 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResetPassword'
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
           description: ''
     post:
       operationId: auth_reset_create
+      description: Sets a new password from the reset link. This link and all older
+        reset links stop working.
+      summary: Reset the password
       parameters:
       - in: path
         name: code
@@ -503,11 +631,28 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResetPassword'
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '400':
+          description: Invalid or weak password.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
           description: ''
   /api/auth/verify/{user_id}/{code}/:
     post:
       operationId: auth_verify_create
+      description: Confirms the email from the link sent at registration or after
+        an email change. After an email change, the new address replaces the old one.
+      summary: Verify an email address
       parameters:
       - in: path
         name: code
@@ -553,6 +698,8 @@ paths:
   /api/counties/:
     get:
       operationId: counties_list
+      description: The 26 counties of Ireland, sorted by name.
+      summary: List of counties
       tags:
       - counties
       security:
@@ -570,6 +717,8 @@ paths:
   /api/counties/{slug}/:
     get:
       operationId: counties_retrieve
+      description: One county with its present-day summary (baseline 1976-2005, annual).
+      summary: One county
       parameters:
       - in: path
         name: slug
@@ -588,6 +737,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/CountyDetail'
           description: ''
+        '404':
+          description: Unknown county.
   /api/counties/{slug}/analogues/:
     get:
       operationId: counties_analogues_list
@@ -646,6 +797,10 @@ paths:
   /api/counties/{slug}/impacts/:
     get:
       operationId: counties_impacts_list
+      description: Everyday indicators (frost days, summer days, heating degree days,
+        growing season length), one row per indicator, scenario and period, including
+        the baseline, with the change from it.
+      summary: Climate impact indicators of a county
       parameters:
       - in: query
         name: period
@@ -674,10 +829,13 @@ paths:
                 items:
                   $ref: '#/components/schemas/ImpactIndicator'
           description: ''
+        '404':
+          description: Unknown county.
   /api/flood/:
     get:
       operationId: flood_list
       description: Coastal counties that have a flood map, sorted by name.
+      summary: Counties with a flood map
       tags:
       - flood
       security:
@@ -697,6 +855,7 @@ paths:
       operationId: flood_retrieve
       description: 'Flood map of one coastal county: the map bounds and one transparent
         PNG layer per sea level, from 0 to 2 m in 0.1 m steps, with the flooded area.'
+      summary: Flood map of a county
       parameters:
       - in: path
         name: slug
@@ -721,6 +880,8 @@ paths:
   /api/health/:
     get:
       operationId: health_retrieve
+      description: 'Answers {"status": "ok"} while the API is running.'
+      summary: Health check
       tags:
       - health
       security:
@@ -736,6 +897,46 @@ paths:
   /api/map/:
     get:
       operationId: map_list
+      description: One value for each county for the chosen variable, scenario, period
+        and season, with the unit and the min and max for the map legend. All four
+        parameters are required.
+      summary: Map values for all counties
+      parameters:
+      - in: query
+        name: period
+        schema:
+          type: string
+        description: Period, e.g. 2021-2050
+        required: true
+      - in: query
+        name: scenario
+        schema:
+          type: string
+          enum:
+          - baseline
+          - rcp26
+          - rcp45
+          - rcp85
+        required: true
+      - in: query
+        name: season
+        schema:
+          type: string
+          enum:
+          - annual
+          - autumn
+          - spring
+          - summer
+          - winter
+        required: true
+      - in: query
+        name: variable
+        schema:
+          type: string
+          enum:
+          - precipitation
+          - temperature
+        required: true
       tags:
       - map
       security:
@@ -750,11 +951,14 @@ paths:
                 items:
                   $ref: '#/components/schemas/Map'
           description: ''
+        '400':
+          description: A parameter is missing or invalid; lists the allowed values.
   /api/meta/:
     get:
       operationId: meta_retrieve
       description: 'Filter options read from the database: variables, scenarios, periods,
         seasons, sea level years and data sources.'
+      summary: Filter options
       tags:
       - meta
       security:
@@ -771,6 +975,10 @@ paths:
   /api/projections/:
     get:
       operationId: projections_list
+      description: Flat rows, one per county, variable, scenario, period and season,
+        with the baseline value and the change from it. Filter by county, variable,
+        scenario, period and season.
+      summary: Climate projections
       parameters:
       - in: query
         name: county
@@ -806,155 +1014,53 @@ paths:
                 items:
                   $ref: '#/components/schemas/ClimateProjection'
           description: ''
-  /api/schema/:
+  /api/report/{slug}/:
     get:
-      operationId: schema_retrieve
-      description: |-
-        OpenApi3 schema for this API. Format can be selected via content negotiation.
-
-        - YAML: application/vnd.oai.openapi
-        - JSON: application/vnd.oai.openapi+json
+      operationId: report_retrieve
+      description: 'One-page PDF report of a county: temperature and precipitation
+        for the chosen scenario, sea-level rise for coastal counties, and the data
+        sources.'
+      summary: PDF report of a county
       parameters:
       - in: query
-        name: format
+        name: scenario
         schema:
           type: string
           enum:
-          - json
-          - yaml
-      - in: query
-        name: lang
+          - rcp26
+          - rcp45
+          - rcp85
+          default: rcp45
+        description: Emissions scenario of the report.
+      - in: path
+        name: slug
         schema:
           type: string
-          enum:
-          - af
-          - ar
-          - ar-dz
-          - ast
-          - az
-          - be
-          - bg
-          - bn
-          - br
-          - bs
-          - ca
-          - ckb
-          - cs
-          - cy
-          - da
-          - de
-          - dsb
-          - el
-          - en
-          - en-au
-          - en-gb
-          - eo
-          - es
-          - es-ar
-          - es-co
-          - es-mx
-          - es-ni
-          - es-ve
-          - et
-          - eu
-          - fa
-          - fi
-          - fr
-          - fy
-          - ga
-          - gd
-          - gl
-          - he
-          - hi
-          - hr
-          - hsb
-          - ht
-          - hu
-          - hy
-          - ia
-          - id
-          - ig
-          - io
-          - is
-          - it
-          - ja
-          - ka
-          - kab
-          - kk
-          - km
-          - kn
-          - ko
-          - ky
-          - lb
-          - lt
-          - lv
-          - mk
-          - ml
-          - mn
-          - mr
-          - ms
-          - my
-          - nb
-          - ne
-          - nl
-          - nn
-          - os
-          - pa
-          - pl
-          - pt
-          - pt-br
-          - ro
-          - ru
-          - sk
-          - sl
-          - sq
-          - sr
-          - sr-latn
-          - sv
-          - sw
-          - ta
-          - te
-          - tg
-          - th
-          - tk
-          - tr
-          - tt
-          - udm
-          - ug
-          - uk
-          - ur
-          - uz
-          - vi
-          - zh-hans
-          - zh-hant
+        required: true
       tags:
-      - schema
+      - report
       security:
       - cookieAuth: []
-      - {}
       responses:
         '200':
           content:
-            application/vnd.oai.openapi:
+            application/pdf:
               schema:
-                type: object
-                additionalProperties: {}
-            application/yaml:
-              schema:
-                type: object
-                additionalProperties: {}
-            application/vnd.oai.openapi+json:
-              schema:
-                type: object
-                additionalProperties: {}
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
+                type: string
+                format: binary
+          description: The county report as a PDF file, downloaded as an attachment.
+        '400':
+          description: Unknown scenario, or the baseline.
+        '403':
+          description: Not signed in.
+        '404':
+          description: Unknown county.
   /api/sea-level/{slug}/:
     get:
       operationId: sea_level_retrieve
+      description: Projected sea-level rise every 10 years to 2100, one series per
+        scenario. Inland counties have no coastline and an empty series.
+      summary: Sea-level rise of a county
       parameters:
       - in: path
         name: slug
@@ -973,6 +1079,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/SeaLevelSeries'
           description: ''
+        '404':
+          description: Unknown county.
 components:
   schemas:
     Avatar:
@@ -984,6 +1092,17 @@ components:
           pattern: (?:jpg|jpeg|png|heic|heif)$
       required:
       - avatar
+    ChangeEmailResponse:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        detail:
+          type: string
+      required:
+      - detail
+      - email
     Chat:
       type: object
       properties:
@@ -1063,6 +1182,29 @@ components:
       - units
       - value
       - variable
+    Commentary:
+      type: object
+      properties:
+        summary:
+          type: string
+        temperature:
+          type: string
+        precipitation:
+          type: string
+        scenarios:
+          type: string
+        analogue:
+          type: string
+        sea_level:
+          type: string
+          nullable: true
+      required:
+      - analogue
+      - precipitation
+      - scenarios
+      - sea_level
+      - summary
+      - temperature
     County:
       type: object
       properties:
@@ -1198,6 +1340,13 @@ components:
       required:
       - name
       - slug
+    CountyCommentary:
+      type: object
+      properties:
+        commentary:
+          $ref: '#/components/schemas/Commentary'
+      required:
+      - commentary
     CountyDetail:
       type: object
       properties:

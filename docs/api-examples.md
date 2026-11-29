@@ -14,7 +14,11 @@ One JSON example for every endpoint the frontend uses or will use, so frontend w
 | `GET /map/?variable=&scenario=&period=&season=` | Built | CCD-338 | Taras |
 | `GET /counties/{slug}/impacts/?scenario=&period=` | Built | CCD-364 / CCD-367 / CCD-368 | Taras |
 | `GET /counties/{slug}/analogues/?scenario=&period=` | Built | CCD-354 / CCD-358 | Artur |
+| `GET /flood/` | Built | CCD-360 / CCD-362 | Taras |
 | `GET /flood/{slug}/` | Built | CCD-360 / CCD-362 | Taras |
+| `GET /health/` | Built | — | Taras |
+| `/auth/favourites/` (list, add, remove) | Built | CCD-442 | Taras |
+| `POST /agent/chat/` | Built | CCD-349 | Taras |
 | `POST /reports/` | **Proposed** (not built yet) | CCD-295 / CCD-307 | Taras |
 | `/auth/...` (accounts, profile, email links) | Built | CCD-294 / CCD-427 / CCD-441 | Taras |
 
