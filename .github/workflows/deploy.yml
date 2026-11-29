@@ -39,18 +39,27 @@ jobs:
             # Get the newest code from main.
             git pull origin main
 
-            # Rebuild changed images and restart the containers.
-            docker compose -f docker-compose.prod.yml up -d --build
+            # .env.runtime is .env without the DB_OWNER/DB_OWNER_PASSWORD lines: backend
+            # and worker read this one, so the owner login never reaches those containers.
+            grep -v -E '^(DB_OWNER|DB_OWNER_PASSWORD)=' .env > .env.runtime
 
-            # Load the .env values so we can use the database owner's login.
+            # Load the .env values so we can use the database owner's login below.
             set -a
             . ./.env
             set +a
 
-            # Run migrations as the database owner (the app user cannot change tables).
+            # Build the new images first, without starting anything yet.
+            docker compose -f docker-compose.prod.yml build
+
+            # Run migrations as the database owner (the app user cannot change tables),
+            # using the image just built — BEFORE anything is restarted, so the old
+            # containers keep serving traffic on the old schema until this succeeds.
             docker compose -f docker-compose.prod.yml run --rm \
               -e DB_USER="$DB_OWNER" -e DB_PASSWORD="$DB_OWNER_PASSWORD" \
               backend python manage.py migrate --noinput
+
+            # Only now restart everything on the new images + migrated schema.
+            docker compose -f docker-compose.prod.yml up -d
 
             # Remove old unused images so the disk doesn't fill up.
             docker image prune -f
