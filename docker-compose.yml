@@ -2,15 +2,23 @@ services:
   db:
     image: postgres:16
     environment:
+      # DB_OWNER creates the tables (via migrations) and owns them.
+      # APP_DB_USER is the limited role Django and Celery connect as day to day:
+      # it can read/write rows but cannot create, change or drop tables.
       POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_OWNER}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD}
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      # 127.0.0.1 only: not reachable from outside this machine
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Same script production uses: runs once, creates the limited app role
+      - ./deploy/postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_OWNER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -21,7 +29,8 @@ services:
     volumes:
       - redis-data:/data
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      # 127.0.0.1 only: not reachable from outside this machine
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     restart: unless-stopped
 
   worker:
@@ -31,6 +40,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 5432
+      # Celery only reads/writes task results, so it uses the limited app role too
+      DB_USER: ${APP_DB_USER}
+      DB_PASSWORD: ${APP_DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PORT: 6379
     volumes:
