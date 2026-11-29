@@ -10,7 +10,7 @@ test.describe('the chat panel', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Cork' })).toBeVisible();
 
     // 2. Open the chat and ask about rain
-    await page.getByRole('button', { name: 'Ask Boreas' }).click();
+    await page.locator('button.chat-open').click(); // the floating button; the footer has an "Ask Boreas" button too
     await page.getByLabel('Your question').fill('Will it rain more here?');
     await page.keyboard.press('Enter');
 
@@ -29,7 +29,7 @@ test.describe('the chat panel', () => {
     await page.goto('/county/cork');
     await expect(page.getByRole('heading', { level: 1, name: 'Cork' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Ask Boreas' }).click();
+    await page.locator('button.chat-open').click(); // the floating button; the footer has an "Ask Boreas" button too
     await page.getByLabel('Your question').fill('Will the sea flood the coast?');
     await page.keyboard.press('Enter');
 

@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { ROUTES } from './routes';
 import Layout from './components/Layout';
 import Home from './pages/Home';
+import Compare from './pages/Compare';
 import CountyDashboard from './pages/CountyDashboard';
 import SeaLevel from './pages/SeaLevel';
 import About from './pages/About';
@@ -19,8 +20,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path={ROUTES.home} element={<Home />} />
         <Route path={ROUTES.county} element={<CountyDashboard />} />
-        {/* Compare is a window on the home page. Old links to /compare open it. */}
-        <Route path="/compare" element={<Navigate to={`${ROUTES.home}?compare=1`} replace />} />
+        <Route path={ROUTES.compare} element={<Compare />} />
         <Route path={ROUTES.seaLevel} element={<SeaLevel />} />
         <Route path={ROUTES.about} element={<About />} />
         <Route path={ROUTES.login} element={<Login />} />

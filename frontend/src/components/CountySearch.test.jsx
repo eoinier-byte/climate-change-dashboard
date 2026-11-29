@@ -32,7 +32,7 @@ describe('county search', () => {
     const user = userEvent.setup();
     renderSearch();
     await user.type(input(), 'Cork');
-    await user.click(screen.getByRole('button', { name: 'Go' }));
+    await user.click(screen.getByRole('button', { name: 'Open' }));
     expect(screen.getByText('County page')).toBeTruthy();
   });
 
@@ -47,7 +47,7 @@ describe('county search', () => {
     const user = userEvent.setup();
     renderSearch();
     await user.type(input(), 'Atlantis');
-    await user.click(screen.getByRole('button', { name: 'Go' }));
+    await user.click(screen.getByRole('button', { name: 'Open' }));
     expect(screen.getByRole('alert').textContent).toMatch(/26 counties/);
     expect(screen.queryByText('County page')).toBeNull();
     expect(input().getAttribute('aria-invalid')).toBe('true');
@@ -56,7 +56,7 @@ describe('county search', () => {
   it('clears the error when the person types again', async () => {
     const user = userEvent.setup();
     renderSearch();
-    await user.click(screen.getByRole('button', { name: 'Go' }));
+    await user.click(screen.getByRole('button', { name: 'Open' }));
     expect(screen.getByRole('alert')).toBeTruthy();
     await user.type(input(), 'C');
     expect(screen.queryByRole('alert')).toBeNull();

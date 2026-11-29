@@ -67,3 +67,13 @@
   font-size: 0.75rem;
   color: var(--color-text-faint);
 }
+/* The tile's icon beside its title */
+.impact-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.impact-card__title svg {
+  color: var(--color-primary);
+}

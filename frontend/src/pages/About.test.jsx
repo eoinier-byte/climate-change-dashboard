@@ -1,5 +1,6 @@
 // Tests for the About page (CCD-372, CCD-389, CCD-390, CCD-410).
 import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import About from './About';
 import { DATA_SOURCES } from '../data/dataSources';
@@ -12,13 +13,13 @@ function section(name) {
 
 describe('About page', () => {
   it('has the title About and says projections are not forecasts', () => {
-    render(<About />);
+    render(<About />, { wrapper: MemoryRouter });
     expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Projections, not forecasts' })).toBeTruthy();
   });
 
   it('every link in "On this page" goes to a section that exists', () => {
-    render(<About />);
+    render(<About />, { wrapper: MemoryRouter });
     const contents = screen.getByRole('navigation', { name: 'On this page' });
     const links = within(contents).getAllByRole('link');
     expect(links).toHaveLength(6);
@@ -29,7 +30,7 @@ describe('About page', () => {
   });
 
   it('explains the three scenarios with the same names as the map switch', () => {
-    render(<About />);
+    render(<About />, { wrapper: MemoryRouter });
     const scenarios = section('The three scenarios');
     // One name line (<dt>) per scenario, in the same order as the map switch, e.g. "Middle path (RCP4.5)"
     const names = Array.from(scenarios.querySelectorAll('dt')).map((dt) => dt.textContent);
@@ -41,7 +42,7 @@ describe('About page', () => {
   });
 
   it('explains how the climate analogue is worked out, and that it is not a probability', () => {
-    render(<About />);
+    render(<About />, { wrapper: MemoryRouter });
     const text = section('How the climate analogue works').textContent;
     expect(text).toContain('summer temperature');
     expect(text).toContain('winter temperature');
@@ -51,7 +52,7 @@ describe('About page', () => {
   });
 
   it('states the flood map limits: tides, storm surges and flood defences', () => {
-    render(<About />);
+    render(<About />, { wrapper: MemoryRouter });
     const text = section('How the flood map works').textContent;
     expect(text).toContain('tides');
     expect(text).toContain('storm surges');
@@ -59,7 +60,7 @@ describe('About page', () => {
   });
 
   it('lists every data source with its licence and a working link', () => {
-    render(<About />);
+    render(<About />, { wrapper: MemoryRouter });
     const sources = section('Data sources and licences');
     DATA_SOURCES.forEach((source) => {
       // Find this source's own card by its heading, then check the links inside that card only

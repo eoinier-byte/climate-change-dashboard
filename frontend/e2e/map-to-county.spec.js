@@ -8,16 +8,21 @@ test.describe('from the map to a county page', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: "Three futures for Ireland's climate" })).toBeVisible();
 
-    // 2. Wait for the map to load its values. Each county on each map is a link named like
-    //    "Cork, RCP8.5: 12.5 °C, open county page". Before the values arrive it has no ":",
-    //    so waiting for the ":" means the map has loaded its data.
-    const cork = page.getByRole('region', { name: 'County maps' }).getByRole('link', { name: /^Cork, RCP8.5: .*open county page$/ }).first();
+    // 2. Wait for the map to load its values. There is one map, and each county on it is a button named like
+    //    "Cork: 11.1 °C". Before the values arrive it is just "Cork", so waiting for the ":" means the data is in.
+    const map = page.getByRole('region', { name: 'County map' }).getByRole('group', { name: /^Map of average yearly temperature/ });
+    const cork = map.getByRole('button', { name: /^Cork: / });
     await expect(cork).toBeVisible();
 
-    // 3. Open Cork. Using the keyboard (Tab to it, then Enter) is how the map is built to work, and it is
-    //    more reliable in a test than clicking a shape that touches its neighbours.
+    // 3. Pin Cork. Using the keyboard (Enter on the county) is more reliable in a test than clicking a shape
+    //    that touches its neighbours. Pinning stays on the home page and shows Cork in the county panel.
     await cork.focus();
     await page.keyboard.press('Enter');
+    const panel = page.getByRole('complementary', { name: 'County details' });
+    await cork.blur(); // ends the preview, so the panel shows what is pinned
+    await expect(panel.getByText('Pinned', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await panel.getByRole('link', { name: 'Open Cork dashboard' }).click();
 
     // 4. We are on Cork's page: the address, the title and the charts are there
     await expect(page).toHaveURL(/\/county\/cork$/);
@@ -30,9 +35,9 @@ test.describe('from the map to a county page', () => {
   test('find Kerry with the search box', async ({ page }) => {
     await page.goto('/');
 
-    // Type a county and press Go, like a user who doesn't use the map
+    // Type a county and press Open, like a user who doesn't use the map
     await page.getByLabel('Find a county').fill('Kerry');
-    await page.getByRole('button', { name: 'Go' }).click();
+    await page.getByRole('button', { name: 'Open', exact: true }).click();
 
     await expect(page).toHaveURL(/\/county\/kerry$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Kerry' })).toBeVisible();

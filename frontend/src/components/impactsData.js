@@ -21,6 +21,7 @@ import { SCENARIO_LABELS } from '../styles/scenarioColors';
 export const INDICATORS = [
   {
     code: 'summer_days',
+    icon: 'sun',
     label: 'Hot days',
     explain: 'Days a year when the temperature goes above 25 °C.',
     kind: 'days',
@@ -28,6 +29,7 @@ export const INDICATORS = [
   },
   {
     code: 'frost_days',
+    icon: 'frost',
     label: 'Frost days',
     explain: 'Days a year when the temperature drops below 0 °C.',
     kind: 'days',
@@ -35,6 +37,7 @@ export const INDICATORS = [
   },
   {
     code: 'growing_season_length',
+    icon: 'grow',
     label: 'Growing season',
     explain: 'How many days a year the growing season lasts, while it stays above 5 °C.',
     kind: 'days',
@@ -42,6 +45,7 @@ export const INDICATORS = [
   },
   {
     code: 'heating_degree_days',
+    icon: 'heating',
     label: 'Heating need',
     explain:
       'How much homes need heating: how far each day is below 15.5 °C, added up over the year. ' +
@@ -132,6 +136,7 @@ export function buildImpacts(rows, period, scenarios) {
     // Every row carries the same baseline (1976-2005 average), so take it from the first one
     cards.push({
       code: indicator.code,
+      icon: indicator.icon,
       label: indicator.label,
       explain: indicator.explain,
       today: todayText(indicator, Number(periodRows[0].baseline_value)),

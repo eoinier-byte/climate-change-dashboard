@@ -35,6 +35,7 @@ import PeriodFilter from '../components/PeriodFilter';
 import ScenarioFilter from '../components/ScenarioFilter';
 import SeaLevelChart from '../components/SeaLevelChart';
 import SeasonalChart from '../components/SeasonalChart';
+import SectionIcon from '../components/SectionIcon';
 import ShareLink from '../components/ShareLink';
 import ShareableStripes from '../components/ShareableStripes';
 import { buildSeries, filterScenarios, seasonalRows } from '../components/countyChartData';
@@ -240,13 +241,16 @@ export default function CountyDashboard() {
 
       {/* 3. Climate twin (CCD-373). It loads its own data and follows the same scenario and period
           controls as the charts. */}
-      <CountySlot name="analogue" title="Climate twin" story="CCD-373">
+      <CountySlot name="analogue" title="Climate twin" icon="globe" story="CCD-373">
         <p className="county-page__sub">Which European city has, today, the climate {county.name} is heading for.</p>
         <ClimateAnalogue slug={slug} countyName={county.name} selected={selectedScenarios} period={period} />
       </CountySlot>
 
       <section aria-labelledby="temperature-heading">
-        <h2 id="temperature-heading">Temperature</h2>
+        <h2 id="temperature-heading">
+          <SectionIcon name="temperature" />
+          Temperature
+        </h2>
         <p className="county-page__sub">Average yearly temperature, and how much each season warms.</p>
         <div className="county-page__charts">
           <ProjectionChart data={temperature} />
@@ -255,7 +259,10 @@ export default function CountyDashboard() {
       </section>
 
       <section aria-labelledby="rainfall-heading">
-        <h2 id="rainfall-heading">Rainfall</h2>
+        <h2 id="rainfall-heading">
+          <SectionIcon name="rainfall" />
+          Rainfall
+        </h2>
         <p className="county-page__sub">Total rain in a year, and how each season gets wetter or drier.</p>
         <div className="county-page__charts">
           <ProjectionChart data={precipitation} />
@@ -264,7 +271,10 @@ export default function CountyDashboard() {
       </section>
 
       <section aria-labelledby="sea-level-heading">
-        <h2 id="sea-level-heading">Sea level</h2>
+        <h2 id="sea-level-heading">
+          <SectionIcon name="seaLevel" />
+          Sea level
+        </h2>
         {county.has_coastline && seaLevel?.baseline_period && (
           <p className="county-page__sub">
             Rise along {county.name}&apos;s coast compared with the {seaLevel.baseline_period.replace('-', '–')} average. Met Office UKCP18.
@@ -280,13 +290,13 @@ export default function CountyDashboard() {
 
       {/* 5. Everyday impacts (CCD-375). It loads its own data and follows the same scenario and
           period controls as the charts. */}
-      <CountySlot name="impacts" title="What this means for you" story="CCD-375">
+      <CountySlot name="impacts" title="What this means for you" icon="home" story="CCD-375">
         <ImpactsBlock slug={slug} scenarios={selectedScenarios} period={period} baselinePeriod={summary.period} />
       </CountySlot>
 
       {/* 6. Warming stripes (CCD-391), with a "Share image" button that saves them as a PNG (CCD-392).
           They get the series with every scenario, so their colours stay the same when one is unticked. */}
-      <CountySlot name="stripes" title="Warming stripes" story="CCD-374">
+      <CountySlot name="stripes" title="Warming stripes" icon="stripes" story="CCD-374">
         {temperatureSeries && <ShareableStripes series={temperatureSeries} selected={selectedScenarios} slug={slug} />}
       </CountySlot>
 

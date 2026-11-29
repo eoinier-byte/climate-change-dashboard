@@ -8,7 +8,9 @@
 //   4. How the flood map works      (CCD-390)
 //   5. Limits of the projections    (CCD-390)
 //   6. Data sources and licences    (CCD-390) - the list is in data/dataSources.js
-import { DATA_SOURCES } from '../data/dataSources';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { DATA_SOURCES }from '../data/dataSources';
 import { MAP_SCENARIOS } from '../hooks/useMapView';
 import { SCENARIO_COLORS } from '../styles/scenarioColors';
 import '../styles/about.css';
@@ -39,6 +41,13 @@ const FLOOD_LIMITS = [
 ];
 
 export default function About() {
+  // The router doesn't scroll to a #section by itself (e.g. the footer's "Data sources" link)
+  const { hash } = useLocation();
+  useEffect(() => {
+    // "?." after scrollIntoView: the test browser does not have it
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
+  }, [hash]);
+
   return (
     <main className="about-page">
       <h1>About</h1>

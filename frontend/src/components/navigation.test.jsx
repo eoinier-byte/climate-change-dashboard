@@ -33,7 +33,7 @@ describe('moving around the site', () => {
     const user = userEvent.setup();
     renderAt(ROUTES.home);
     await user.type(screen.getByLabelText('Find a county'), 'Galway');
-    await user.click(screen.getByRole('button', { name: 'Go' }));
+    await user.click(screen.getByRole('button', { name: 'Open' }));
     expect(h1('County dashboard')).toBeTruthy();
   });
 

@@ -17,6 +17,7 @@
 //   selected - the ticked scenarios, e.g. ['rcp26', 'rcp85']
 //   countyName - e.g. "Cork", named in the note under the text
 import useCommentary from '../hooks/useCommentary';
+import BoreasIcon from './BoreasIcon';
 import Loading from './Loading';
 import { pickScenario } from './analogueData';
 import { SCENARIO_LABELS, SCENARIO_PLAIN_NAMES } from '../styles/scenarioColors';
@@ -40,7 +41,10 @@ export default function AiCommentary({ slug, selected, countyName = 'this county
 
   return (
     <section className="commentary" aria-labelledby="commentary-heading">
-      <h2 id="commentary-heading">AI summary</h2>
+      <h2 id="commentary-heading">
+        <BoreasIcon size="small" />
+        AI summary
+      </h2>
       {loading ? (
         <Loading message="Writing the summary. This can take a few seconds the first time." />
       ) : (

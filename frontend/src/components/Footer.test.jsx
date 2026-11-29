@@ -41,7 +41,7 @@ describe('footer', () => {
     renderAt(ROUTES.home);
     const links = within(screen.getByRole('contentinfo')).getAllByRole('link');
     links
-      .filter((link) => link.getAttribute('href') !== ROUTES.about)
+      .filter((link) => !link.getAttribute('href').startsWith('/')) // our own pages
       .forEach((link) => expect(link.getAttribute('href')).toMatch(/^https:\/\//));
   });
 });

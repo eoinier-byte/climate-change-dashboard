@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import CompareSection from '../components/CompareSection';
 import CountySearch from '../components/CountySearch';
 import HomeMaps from '../components/HomeMaps';
 import Icon from '../components/Icon';
 import { COUNTIES } from '../data/counties';
+import { ROUTES, countyPath } from '../routes';
 import '../styles/home.css';
 
 const POPULAR = ['cork', 'dublin', 'galway', 'kerry', 'limerick'].map((slug) =>
@@ -15,6 +17,16 @@ const POPULAR = ['cork', 'dublin', 'galway', 'kerry', 'limerick'].map((slug) =>
 export default function Home() {
   const [hover, setHover] = useState(null);
   const [pinned, setPinned] = useState(null);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  // Old shared links (/?compare=1&cmp_county=kerry) open the Compare page with the same choices
+  if ([...searchParams.keys()].some((key) => key === 'compare' || key.startsWith('cmp_'))) {
+    const choices = new URLSearchParams(
+      [...searchParams].filter(([key]) => key.startsWith('cmp_')).map(([key, value]) => [key.slice(4), value]),
+    );
+    return <Navigate to={{ pathname: ROUTES.compare, search: choices.toString() }} replace />;
+  }
 
   function pin(slug) {
     setPinned(slug);
@@ -55,7 +67,7 @@ export default function Home() {
               type="button"
               onMouseEnter={() => setHover(slug)}
               onMouseLeave={() => setHover(null)}
-              onClick={() => pin(slug)}
+              onClick={() => navigate(countyPath(slug))}
             >
               {name}
             </button>
@@ -70,8 +82,7 @@ export default function Home() {
         <HomeMaps hover={hover} pinned={pinned} onHover={setHover} onPin={pin} />
       </section>
 
-      {/* Compare opens in a window over the page (CompareSection.jsx) */}
-      <CompareSection prefix="cmp_" />
+      <CompareSection />
     </main>
   );
 }

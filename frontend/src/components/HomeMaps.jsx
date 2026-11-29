@@ -10,11 +10,11 @@
 //   pinned  - the pinned county slug, or null while the suggested one is shown
 //   onHover, onPin
 import { useId, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import useHomeMapView, { BASELINE_PERIOD, HOME_PERIODS } from '../hooks/useHomeMapView';
 import useMapData from '../hooks/useMapData';
 import { COUNTIES } from '../data/counties';
-import { countyPath } from '../routes';
+import { ROUTES, countyPath } from '../routes';
 import { SCENARIO_COLORS, SCENARIO_LABELS } from '../styles/scenarioColors';
 import CountyRanking from './CountyRanking';
 import ErrorMessage from './ErrorMessage';
@@ -76,7 +76,6 @@ export default function HomeMaps({ hover, pinned, onHover, onPin }) {
   const view = useHomeMapView();
   const radioName = useId();
   const tipId = useId();
-  const [searchParams] = useSearchParams();
   // The map card with its title, legend and credit: what "Share image" saves as a PNG (CCD-392)
   const pictureRef = useRef(null);
 
@@ -121,9 +120,6 @@ export default function HomeMaps({ hover, pinned, onHover, onPin }) {
   let badge = 'Suggested';
   if (pinned) badge = 'Pinned';
   if (hover) badge = 'Preview';
-
-  const compareSearch = new URLSearchParams(searchParams);
-  compareSearch.set('compare', '1');
 
   const miniList = (id, title, arrow, counties) => (
     <div className={`explore__list explore__list--${id}`}>
@@ -171,7 +167,7 @@ export default function HomeMaps({ hover, pinned, onHover, onPin }) {
                 </button>
               ))}
             </div>
-            <Link className="futures__compare" to={{ search: `?${compareSearch}` }} replace>
+            <Link className="futures__compare" to={ROUTES.compare}>
               <Icon name="compare" size={16} />
               Compare in detail
             </Link>

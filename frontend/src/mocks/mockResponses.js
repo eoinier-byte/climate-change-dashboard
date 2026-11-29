@@ -104,7 +104,9 @@ function mapValue(variable, scenario, period, season, index) {
   const future = scenario !== 'baseline';
   if (variable === 'temperature') {
     const baseline = 8.6 + (index % 9) * 0.15;
-    const change = future ? TEMPERATURE_CHANGE[scenario][period] : 0;
+    // Each county warms a little differently, or the ranking would show one figure for all; Cork's stays real
+    const fromCork = (index - mockCounties.findIndex((county) => county.slug === 'cork')) * 0.01;
+    const change = future ? TEMPERATURE_CHANGE[scenario][period] + fromCork : 0;
     return (baseline + change + SEASON_TEMPERATURE_OFFSET[season]).toFixed(3);
   }
   const baseline = 950 + ((index * 137) % 900);

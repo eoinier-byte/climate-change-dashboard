@@ -133,7 +133,7 @@
   margin-top: var(--space-4);
 }
 
-/* The Compare banner on the home page, and the window it opens (design/Home.dc.html) */
+/* The Compare banner on the home page (design/Home.dc.html) */
 .compare-banner {
   display: flex;
   flex-wrap: wrap;
@@ -146,6 +146,13 @@
   border-radius: var(--radius-lg);
 }
 
+/* margin-top: 96px between the "All 26 counties" ranking and the banner.
+   margin-bottom: space above the footer, held inside <main> so it doesn't depend on the footer's margin. */
+.home > .compare-banner {
+  margin-top: 6rem;
+  margin-bottom: 4.5rem;
+}
+
 .compare-banner h2,
 .compare-banner p {
   margin: 0;
@@ -153,42 +160,4 @@
 
 .compare-banner p {
   color: var(--color-text-muted);
-}
-
-.compare-modal {
-  width: min(72rem, calc(100% - 2rem));
-  max-height: calc(100vh - 2rem);
-  padding: 0;
-  overflow: auto;
-  background: var(--color-bg);
-  color: var(--color-text);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-
-.compare-modal::backdrop {
-  background: var(--color-overlay);
-}
-
-.compare-modal__body {
-  padding: var(--space-4);
-}
-
-.compare-modal__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.compare-modal__head h2 {
-  margin: 0;
-}
-
-/* The page behind the open window stays still */
-body:has(.compare-modal[open]) {
-  overflow: hidden;
 }

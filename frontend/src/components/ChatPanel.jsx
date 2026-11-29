@@ -7,7 +7,7 @@ import { sendChat } from '../services/api';
 import { ASK_EVENT } from './boreasEvents';
 import { isCoastal } from '../data/coastalCounties';
 import { answerLabel, chatLinks } from './chatLinks';
-import LogoMark from './LogoMark';
+import BoreasIcon from './BoreasIcon';
 import '../styles/chat.css';
 
 // What the server accepts (ChatSerializer in the backend): at most 20 messages; a question can be
@@ -187,6 +187,7 @@ export default function ChatPanel() {
     <>
       {!open && (
         <button type="button" className="chat-open" onClick={() => setOpen(true)}>
+          <BoreasIcon size="small" />
           Ask Boreas
         </button>
       )}
@@ -202,7 +203,7 @@ export default function ChatPanel() {
         {open && (
           <div className="chat">
             <header className="chat-header">
-              <LogoMark size={40} />
+              <BoreasIcon />
               <div className="chat-header__text">
                 <h2>Ask Boreas</h2>
                 <p>The north wind, reading this site&apos;s data</p>
@@ -251,7 +252,7 @@ export default function ChatPanel() {
                   if (!(isLast && busy)) return null;
                   return (
                     <li key={index} className="chat-reply">
-                      <LogoMark size={28} />
+                      <BoreasIcon size="small" />
                       <div className="chat-message chat-assistant chat-status">
                         <span className="chat-dots" aria-hidden="true">
                           <i />
@@ -271,7 +272,7 @@ export default function ChatPanel() {
                 const links = finished ? chatLinks(message) : [];
                 return (
                   <li key={index} className="chat-reply">
-                    <LogoMark size={28} />
+                    <BoreasIcon size="small" />
                     <div className="chat-message chat-assistant">
                       <Markdown components={{ a: AnswerLink }}>{message.content}</Markdown>
                       {label && <p className="chat-meta">{label}</p>}

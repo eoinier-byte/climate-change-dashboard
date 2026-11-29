@@ -12,6 +12,7 @@
 // It loads its own data, so if the impacts endpoint fails, the rest of the county page still works.
 import { useEffect, useState } from 'react';
 import ErrorMessage from './ErrorMessage';
+import Icon from './Icon';
 import Loading from './Loading';
 import { buildImpacts } from './impactsData';
 import { getImpacts } from '../services/api';
@@ -67,6 +68,7 @@ export default function ImpactsBlock({ slug, scenarios, period, baselinePeriod }
         {cards.map((card) => (
           <article key={card.code} className="impact-card" aria-labelledby={`impact-${card.code}`}>
             <h3 id={`impact-${card.code}`} className="impact-card__title">
+              <Icon name={card.icon} size={22} />
               {card.label}
             </h3>
             <p className="impact-card__explain">{card.explain}</p>

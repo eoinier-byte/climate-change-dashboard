@@ -6,7 +6,10 @@
   right: var(--space-4);
   bottom: var(--space-4);
   z-index: 1100; /* above the Leaflet maps, which go up to 1000 */
-  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: var(--space-2) 1.25rem var(--space-2) var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: 999px;
   background: var(--color-raised);

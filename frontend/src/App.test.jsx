@@ -22,6 +22,7 @@ vi.mock('./services/api', () => ({
 // Pages that are built, so they have their own tests next to the page file
 const builtPages = [
   [countyPath('cork'), 'County dashboard'],
+  [ROUTES.compare, 'Compare counties'],
   [ROUTES.seaLevel, 'Flooding in Clare'], // the flood page (CCD-152), tested in pages/SeaLevel.test.jsx
   [ROUTES.about, 'About'], // the methodology page (CCD-372), tested in pages/About.test.jsx
   [ROUTES.login, 'Log in'], // CCD-325, tested in pages/Login.test.jsx
@@ -60,10 +61,9 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
   });
 
-  it('sends the old /compare address to the home page, where Compare now is', () => {
-    renderAt('/compare');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
-    expect(screen.getByRole('region', { name: 'Compare' })).toBeTruthy();
+  it('sends an old home page compare link to the Compare page', () => {
+    renderAt('/?compare=1&cmp_county=kerry');
+    expect(screen.getByRole('heading', { level: 1, name: 'Compare counties' })).toBeTruthy();
   });
 
   it('has a test for every route in the route table', () => {

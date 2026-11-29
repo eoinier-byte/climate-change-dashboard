@@ -8,6 +8,12 @@
   border-radius: var(--radius-lg);
 }
 
+.commentary h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .commentary__note {
   color: var(--color-text-faint);
   font-family: var(--font-mono);

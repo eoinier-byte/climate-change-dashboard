@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import Home from './Home';
@@ -30,23 +30,22 @@ describe('home page', () => {
     expect(document.getElementById('map-root')).not.toBeNull();
   });
 
-  it('draws the three scenario maps inside the map area (CCD-379)', () => {
+  it('draws one map of the 26 counties for the selected scenario inside the map area (CCD-379)', () => {
     renderHome();
     const mapArea = document.getElementById('map-root');
-    const maps = within(mapArea).getByRole('region', { name: 'County maps' });
-    expect(within(maps).getAllByRole('figure')).toHaveLength(3);
-    expect(within(maps).getAllByRole('link')).toHaveLength(26 * 3);
+    expect(within(mapArea).getByRole('radio', { name: 'A middle path (RCP4.5)' }).checked).toBe(true);
+    const card = within(mapArea).getByRole('region', { name: 'County map' });
+    const maps = within(card).getAllByRole('group', { name: /^Map of / });
+    expect(maps).toHaveLength(1);
+    expect(maps[0].getAttribute('aria-label')).toContain('on a middle path');
+    expect(within(maps[0]).getAllByRole('button')).toHaveLength(26);
   });
 
-  it('has a Compare section under the maps, with its own settings in the address', () => {
+  it('has a Compare banner under the maps that only links to the Compare page', () => {
     renderHome();
     const section = screen.getByRole('region', { name: 'Compare' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(within(section).getByRole('button', { name: 'Compare' }));
-    expect(within(section).getByRole('radio', { name: 'One county, several scenarios' })).toBeTruthy();
-    expect(within(section).getByRole('radio', { name: 'Two counties, one scenario' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Close compare' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(within(section).getByRole('link', { name: 'Compare' }).getAttribute('href')).toBe('/compare');
+    expect(within(section).queryByRole('button')).toBeNull();
   });
 
   it('links to all 26 county dashboards', () => {
