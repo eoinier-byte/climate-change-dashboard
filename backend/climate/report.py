@@ -1,52 +1,110 @@
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 from django.conf import settings
 from django.db.models import Q
+from reportlab.graphics.shapes import Drawing, Rect
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Table, TableStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from climate.models import DataSource
 from climate.serializers import ClimateSeriesSerializer, SeaLevelSeriesSerializer
 from common.enums import Scenario, Season, Unit, Variable
 
-PRIMARY_HEX = '#0b5d4b'
-PRIMARY = colors.HexColor(PRIMARY_HEX)
-TEXT = colors.HexColor('#1b2a24')
-MUTED = colors.HexColor('#4a5a53')
-SURFACE = colors.HexColor('#f3f5f4')
-BORDER = colors.HexColor('#c9d1cd')
+FONT_DIR = Path(__file__).resolve().parent / 'fonts'
+FONTS = {
+    'Inter': 'Inter-Regular.ttf',
+    'Inter-SemiBold': 'Inter-SemiBold.ttf',
+    'SpaceGrotesk': 'SpaceGrotesk-SemiBold.ttf',
+    'JetBrainsMono': 'JetBrainsMono-Medium.ttf',
+}
+for font_name, file_name in FONTS.items():
+    pdfmetrics.registerFont(TTFont(font_name, FONT_DIR / file_name))
+pdfmetrics.registerFontFamily(
+    'Inter', normal='Inter', bold='Inter-SemiBold', italic='Inter', boldItalic='Inter-SemiBold'
+)
 
-SCENARIO_COLORS = {Scenario.RCP26: '#2e7d32', Scenario.RCP45: '#b45309', Scenario.RCP85: '#c62828'}
+SURFACE = colors.HexColor('#F4F7F8')
+RAISED = colors.HexColor('#E9EFF1')
+LINE = colors.HexColor('#D6DFE2')
+TEXT_HEX = '#0E1B20'
+TEXT = colors.HexColor(TEXT_HEX)
+BODY_TEXT = colors.HexColor('#2E3F45')
+FAINT_HEX = '#5B6F75'
+FAINT = colors.HexColor(FAINT_HEX)
+ACCENT_HEX = '#1D6F96'
+HEADER = colors.HexColor('#0A1216')
+HEADER_TILE = colors.HexColor('#0F1A1F')
+HEADER_LINE = colors.HexColor('#2B4550')
+HEADER_TEXT = colors.HexColor('#E7EFF1')
+HEADER_FAINT = colors.HexColor('#7B9299')
+
+SCENARIO_COLORS = {Scenario.RCP26: '#1C7650', Scenario.RCP45: '#995A08', Scenario.RCP85: '#BF3535'}
 SCENARIO_NAMES = {
     Scenario.RCP26: 'low emissions future',
     Scenario.RCP45: 'medium emissions future',
     Scenario.RCP85: 'high emissions future',
 }
+LOGO_WAVES = ((11.5, '#8FD0F0'), (16.5, '#F2B14C'), (21.5, '#FF7A6E'))
 
+PAGE_WIDTH, PAGE_HEIGHT = A4
 MARGIN = 18 * mm
-HEADER_HEIGHT = 20 * mm
-FOOTER_HEIGHT = 12 * mm
+CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN
+HEADER_HEIGHT = 22 * mm
+FOOTER_HEIGHT = 13 * mm
 
-BASE = getSampleStyleSheet()
-TITLE = ParagraphStyle('ReportTitle', parent=BASE['Title'], alignment=TA_LEFT, textColor=TEXT)
-HEADING = ParagraphStyle('ReportHeading', parent=BASE['Heading2'], textColor=PRIMARY)
-BODY = ParagraphStyle('ReportBody', parent=BASE['BodyText'], textColor=TEXT)
-SMALL = ParagraphStyle('ReportSmall', parent=BASE['BodyText'], fontSize=8.5, leading=11, textColor=MUTED)
+TITLE = ParagraphStyle(
+    'ReportTitle', fontName='SpaceGrotesk', fontSize=27, leading=31, textColor=TEXT, alignment=TA_LEFT
+)
+HEADING = ParagraphStyle(
+    'ReportHeading',
+    fontName='SpaceGrotesk',
+    fontSize=14,
+    leading=18,
+    textColor=TEXT,
+    spaceBefore=4.5 * mm,
+    spaceAfter=3 * mm,
+)
+BODY = ParagraphStyle('ReportBody', fontName='Inter', fontSize=9.5, leading=14, textColor=BODY_TEXT)
+SMALL = ParagraphStyle('ReportSmall', fontName='Inter', fontSize=8, leading=11, textColor=FAINT)
+LABEL = ParagraphStyle('ReportLabel', fontName='JetBrainsMono', fontSize=7.5, leading=10, textColor=FAINT)
+VALUE = ParagraphStyle('ReportValue', fontName='SpaceGrotesk', fontSize=20, leading=24, textColor=TEXT)
+CELL = ParagraphStyle('ReportCell', fontName='JetBrainsMono', fontSize=9.5, leading=13, textColor=TEXT)
+CENTERED_CELL = ParagraphStyle('ReportCenteredCell', parent=CELL, fontSize=8.5, alignment=TA_CENTER)
+CENTERED_LABEL = ParagraphStyle('ReportCenteredLabel', parent=LABEL, alignment=TA_CENTER)
 
 TABLE_STYLE = TableStyle(
     [
-        ('BACKGROUND', (0, 0), (-1, 0), SURFACE),
-        ('GRID', (0, 0), (-1, -1), 0.6, BORDER),
+        ('BACKGROUND', (0, 0), (-1, -1), SURFACE),
+        ('BACKGROUND', (0, 0), (-1, 0), RAISED),
+        ('BOX', (0, 0), (-1, -1), 0.6, LINE),
+        ('LINEBELOW', (0, 0), (-1, -2), 0.6, LINE),
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 3 * mm),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 3 * mm),
         ('TOPPADDING', (0, 0), (-1, -1), 2 * mm),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2 * mm),
+    ]
+)
+CARD_STYLE = TableStyle(
+    [
+        ('BACKGROUND', (0, 0), (-1, -1), SURFACE),
+        ('BOX', (0, 0), (-1, -1), 0.6, LINE),
+        ('LINEAFTER', (0, 0), (-2, -1), 0.6, LINE),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 4 * mm),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 4 * mm),
+        ('TOPPADDING', (0, 0), (-1, -1), 3 * mm),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 3 * mm),
     ]
 )
 
@@ -56,7 +114,7 @@ def dashboard_link(county) -> str:
 
 
 def link(url: str) -> str:
-    return f'<link href="{escape(url)}" color="{PRIMARY_HEX}">{escape(url)}</link>'
+    return f'<link href="{escape(url)}" color="{ACCENT_HEX}">{escape(url)}</link>'
 
 
 def years(period: str) -> str:
@@ -77,20 +135,56 @@ def no_data(count: int) -> list:
     return [Paragraph('No data', SMALL)] * count
 
 
+def key_figures(climate: dict, sea_level: dict | None, scenario: str) -> Table:
+    color = SCENARIO_COLORS[scenario]
+    cards = []
+    for variable, data in climate.items():
+        series = data['scenarios'].get(scenario)
+        period = years(data['periods'][-1]) if data['periods'] else ''
+        heading = Paragraph(f'{variable.label.upper()} · {period}', LABEL)
+        if data['baseline'] is None or not series:
+            cards.append([heading, Paragraph('No data', SMALL)])
+            continue
+        cards.append(
+            [
+                heading,
+                Paragraph(amount(series['values'][-1], variable, data['unit']), VALUE),
+                Paragraph(
+                    f'<font color="{color}">{change(series["change"][-1], data["change_unit"])}</font>'
+                    f' vs {years(data["baseline_period"])}',
+                    CELL,
+                ),
+            ]
+        )
+    series = sea_level['series'].get(scenario) if sea_level else None
+    if series:
+        unit = Unit(sea_level['unit']).label
+        cards.append(
+            [
+                Paragraph(f'SEA LEVEL · {sea_level["years"][-1]}', LABEL),
+                Paragraph(f'{Decimal(series["values"][-1]):+.0f} {unit}', VALUE),
+                Paragraph(f'vs {years(sea_level["baseline_period"])}', CELL),
+            ]
+        )
+    table = Table([cards], colWidths=[CONTENT_WIDTH / len(cards)] * len(cards), hAlign='LEFT')
+    table.setStyle(CARD_STYLE)
+    return table
+
+
 def projections_table(climate: dict, scenario: str) -> Table:
     color = SCENARIO_COLORS[scenario]
     reference = next(iter(climate.values()))
     periods = list(reference['periods'])
     baseline_period = reference['baseline_period']
 
-    header = ['']
+    header = [Paragraph('', LABEL)]
     for period in periods:
         label = f'{Scenario.BASELINE.label}<br/>' if period == baseline_period else ''
-        header.append(Paragraph(f'<b>{label}{years(period)}</b>', SMALL))
+        header.append(Paragraph(f'{label}{years(period)}', LABEL))
     rows = [header]
 
     for variable, data in climate.items():
-        cells = [Paragraph(f'<b>{variable.label}</b><br/>{Season.ANNUAL.label}', BODY)]
+        cells = [Paragraph(f'<b>{variable.label}</b><br/><font color="{FAINT_HEX}">{Season.ANNUAL.label}</font>', BODY)]
         series = data['scenarios'].get(scenario)
         if data['baseline'] is None or not series:
             rows.append(cells + no_data(len(periods)))
@@ -98,15 +192,26 @@ def projections_table(climate: dict, scenario: str) -> Table:
         for index, period in enumerate(data['periods']):
             text = amount(series['values'][index], variable, data['unit'])
             if period != baseline_period:
-                text += (
-                    f'<br/><font color="{color}"><b>{change(series["change"][index], data["change_unit"])}</b></font>'
-                )
-            cells.append(Paragraph(text, BODY))
+                text += f'<br/><font color="{color}">{change(series["change"][index], data["change_unit"])}</font>'
+            cells.append(Paragraph(text, CELL))
         rows.append(cells)
 
-    table = Table(rows, colWidths=[34 * mm] + [None] * len(periods), hAlign='LEFT')
+    first = 40 * mm
+    rest = (CONTENT_WIDTH - first) / max(len(periods), 1)
+    table = Table(rows, colWidths=[first] + [rest] * len(periods), hAlign='LEFT')
     table.setStyle(TABLE_STYLE)
     return table
+
+
+def sea_level_bar(value: Decimal, top: Decimal, width: float, color: str) -> Drawing:
+    height = 20 * mm
+    bar = width * 0.46
+    bar_height = float(max(value, Decimal(0)) / top) * height
+    drawing = Drawing(width, height)
+    drawing.add(
+        Rect((width - bar) / 2, 0, bar, bar_height, rx=1.5, ry=1.5, fillColor=colors.HexColor(color), strokeColor=None)
+    )
+    return drawing
 
 
 def sea_level_section(county, sea_level: dict | None, scenario: str) -> list:
@@ -121,15 +226,28 @@ def sea_level_section(county, sea_level: dict | None, scenario: str) -> list:
 
     color = SCENARIO_COLORS[scenario]
     unit = Unit(sea_level['unit']).label
-    header = [Paragraph(f'<b>{year}</b>', SMALL) for year in sea_level['years']]
-    values = [
-        Paragraph(f'<font color="{color}"><b>{Decimal(value):+.0f} {unit}</b></font>', BODY)
-        for value in series['values']
-    ]
-    table = Table([header, values], colWidths=[f'{100 / len(header)}%'] * len(header), hAlign='LEFT')
-    table.setStyle(TABLE_STYLE)
+    values = [Decimal(value) for value in series['values']]
+    top = max(max(values), Decimal(1))
+    width = CONTENT_WIDTH / len(values)
+    bars = [sea_level_bar(value, top, width, color) for value in values]
+    labels = [Paragraph(f'<font color="{color}">{value:+.0f} {unit}</font>', CENTERED_CELL) for value in values]
+    header = [Paragraph(f'{year}', CENTERED_LABEL) for year in sea_level['years']]
+    table = Table([bars, labels, header], colWidths=[width] * len(values), hAlign='LEFT')
+    table.setStyle(
+        TableStyle(
+            [
+                ('VALIGN', (0, 0), (-1, 0), 'BOTTOM'),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('LINEBELOW', (0, 0), (-1, 0), 0.6, LINE),
+                ('LEFTPADDING', (0, 0), (-1, -1), 0),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                ('TOPPADDING', (0, 0), (-1, -1), 1.5 * mm),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+            ]
+        )
+    )
     note = f'Rise in mean sea level compared with the {years(sea_level["baseline_period"])} average.'
-    return flowables + [table, Paragraph(note, SMALL)]
+    return flowables + [table, Spacer(0, 2.5 * mm), Paragraph(note, SMALL)]
 
 
 def sources_section(climate: dict, sea_level: dict | None, scenario: str) -> list:
@@ -138,14 +256,35 @@ def sources_section(climate: dict, sea_level: dict | None, scenario: str) -> lis
     if sea_level and scenario in sea_level['series']:
         codes.add(sea_level['series'][scenario]['source'])
 
-    flowables = [Paragraph('Data sources', HEADING)]
+    cards = []
     for source in DataSource.objects.filter(Q(name__in=names) | Q(code__in=codes)).order_by('code'):
-        lines = [f'<b>{escape(source.name)}</b>', escape(source.organisation), escape(source.attribution)]
+        lines = [
+            f'<font name="Inter-SemiBold" color="{TEXT_HEX}">{escape(source.name)}</font>',
+            escape(source.organisation),
+            escape(source.attribution),
+        ]
         if source.licence:
             lines.append(f'Licence: {escape(source.licence)}')
         lines.append(link(source.url))
-        flowables.append(Paragraph('<br/>'.join(line for line in lines if line), SMALL))
-    return flowables
+        cards.append(Paragraph('<br/>'.join(line for line in lines if line), SMALL))
+    if not cards:
+        return []
+    columns = 2
+    rows = [cards[start : start + columns] for start in range(0, len(cards), columns)]
+    rows[-1] += [''] * (columns - len(rows[-1]))
+    table = Table(rows, colWidths=[CONTENT_WIDTH / columns] * columns, hAlign='LEFT')
+    table.setStyle(
+        TableStyle(
+            [
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 0),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 6 * mm),
+                ('TOPPADDING', (0, 0), (-1, -1), 0),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 3 * mm),
+            ]
+        )
+    )
+    return [KeepTogether([Paragraph('Data sources', HEADING), table])]
 
 
 def about_section(scenario: str, baseline_period: str) -> KeepTogether:
@@ -156,28 +295,69 @@ def about_section(scenario: str, baseline_period: str) -> KeepTogether:
     )
     if scenario == Scenario.RCP85:
         text += f' The {SCENARIO_NAMES[scenario]} is not certain to happen.'
-    return KeepTogether([Paragraph('About these numbers', HEADING), Paragraph(text, BODY)])
+    box = Table([[Paragraph(text, BODY)]], colWidths=[CONTENT_WIDTH], hAlign='LEFT')
+    box.setStyle(
+        TableStyle(
+            [
+                ('BACKGROUND', (0, 0), (-1, -1), RAISED),
+                ('LINEBEFORE', (0, 0), (0, -1), 2, colors.HexColor(ACCENT_HEX)),
+                ('LEFTPADDING', (0, 0), (-1, -1), 5 * mm),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 5 * mm),
+                ('TOPPADDING', (0, 0), (-1, -1), 3.5 * mm),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 3.5 * mm),
+            ]
+        )
+    )
+    return KeepTogether([Paragraph('About these numbers', HEADING), box])
+
+
+def draw_logo(canvas, x: float, y: float, size: float):
+    scale = size / 32
+    canvas.setFillColor(HEADER_TILE)
+    canvas.setStrokeColor(HEADER_LINE)
+    canvas.setLineWidth(0.8)
+    canvas.roundRect(x, y, size, size, 9 * scale, stroke=1, fill=1)
+    canvas.setLineCap(1)
+    canvas.setLineWidth(2.2 * scale)
+
+    def point(px, py):
+        return x + px * scale, y + (32 - py) * scale
+
+    for wave_y, hex_color in LOGO_WAVES:
+        path = canvas.beginPath()
+        path.moveTo(*point(6, wave_y))
+        path.curveTo(*point(9.2, wave_y - 2.6), *point(12.4, wave_y + 2.6), *point(15.6, wave_y))
+        path.curveTo(*point(18.8, wave_y - 2.6), *point(22, wave_y - 2.6), *point(26, wave_y))
+        canvas.setStrokeColor(colors.HexColor(hex_color))
+        canvas.drawPath(path, stroke=1, fill=0)
 
 
 def draw_page(county):
     def draw(canvas, doc):
-        width, height = A4
         canvas.saveState()
-        canvas.setFillColor(PRIMARY)
-        canvas.rect(0, height - HEADER_HEIGHT, width, HEADER_HEIGHT, stroke=0, fill=1)
-        canvas.setFillColor(colors.white)
-        canvas.setFont('Helvetica-Bold', 13)
-        canvas.drawString(MARGIN, height - HEADER_HEIGHT / 2 - 4.5, settings.SITE_NAME)
-        canvas.setFont('Helvetica', 9.5)
-        canvas.drawRightString(width - MARGIN, height - HEADER_HEIGHT / 2 - 3.5, 'County climate report')
-
-        canvas.setStrokeColor(BORDER)
+        canvas.setFillColor(HEADER)
+        canvas.rect(0, PAGE_HEIGHT - HEADER_HEIGHT, PAGE_WIDTH, HEADER_HEIGHT, stroke=0, fill=1)
         canvas.setLineWidth(0.6)
-        canvas.line(MARGIN, FOOTER_HEIGHT, width - MARGIN, FOOTER_HEIGHT)
-        canvas.setFillColor(MUTED)
-        canvas.setFont('Helvetica', 8)
-        canvas.drawString(MARGIN, FOOTER_HEIGHT - 4.5 * mm, dashboard_link(county))
-        canvas.drawRightString(width - MARGIN, FOOTER_HEIGHT - 4.5 * mm, f'Page {doc.page}')
+
+        logo = 10 * mm
+        middle = PAGE_HEIGHT - HEADER_HEIGHT / 2
+        draw_logo(canvas, MARGIN, middle - logo / 2, logo)
+        canvas.setFillColor(HEADER_FAINT)
+        canvas.setFont('JetBrainsMono', 6.5)
+        canvas.drawString(MARGIN + logo + 3.5 * mm, middle + 1.2 * mm, 'IRELAND', charSpace=1.2)
+        canvas.setFillColor(HEADER_TEXT)
+        canvas.setFont('SpaceGrotesk', 12.5)
+        canvas.drawString(MARGIN + logo + 3.5 * mm, middle - 3.4 * mm, 'Climate Futures')
+        canvas.setFillColor(HEADER_FAINT)
+        canvas.setFont('JetBrainsMono', 7)
+        canvas.drawRightString(PAGE_WIDTH - MARGIN, middle - 1 * mm, 'COUNTY CLIMATE REPORT', charSpace=1)
+
+        canvas.setStrokeColor(LINE)
+        canvas.line(MARGIN, FOOTER_HEIGHT, PAGE_WIDTH - MARGIN, FOOTER_HEIGHT)
+        canvas.setFillColor(FAINT)
+        canvas.setFont('JetBrainsMono', 7)
+        canvas.drawString(MARGIN, FOOTER_HEIGHT - 5 * mm, dashboard_link(county))
+        canvas.drawRightString(PAGE_WIDTH - MARGIN, FOOTER_HEIGHT - 5 * mm, f'Page {doc.page}')
         canvas.restoreState()
 
     return draw
@@ -195,14 +375,18 @@ def build_report_pdf(county, scenario: str) -> bytes:
 
     story = [
         Paragraph(f'County {escape(county.name)}', TITLE),
+        Spacer(0, 1.5 * mm),
         Paragraph(f'<font color="{color}"><b>{scenario.label}</b></font>, the {SCENARIO_NAMES[scenario]}', BODY),
         Paragraph(
             f'Generated on {date.today():%d %B %Y}. See every scenario and season on the dashboard: '
             f'{link(dashboard_link(county))}',
             SMALL,
         ),
+        Spacer(0, 4.5 * mm),
+        key_figures(climate, sea_level, scenario),
         Paragraph(f'{Variable.TEMPERATURE.label} and {Variable.PRECIPITATION.label.lower()}', HEADING),
         projections_table(climate, scenario),
+        Spacer(0, 2 * mm),
         Paragraph(f'Coloured numbers are the change from {years(baseline_period)} under the chosen future.', SMALL),
         *sea_level_section(county, sea_level, scenario),
         about_section(scenario, baseline_period),
@@ -215,7 +399,7 @@ def build_report_pdf(county, scenario: str) -> bytes:
         pagesize=A4,
         leftMargin=MARGIN,
         rightMargin=MARGIN,
-        topMargin=HEADER_HEIGHT + 10 * mm,
+        topMargin=HEADER_HEIGHT + 8 * mm,
         bottomMargin=FOOTER_HEIGHT + 8 * mm,
         title=f'{settings.SITE_NAME}: County {county.name} climate report',
         author=settings.SITE_NAME,

@@ -94,7 +94,7 @@ The flood layers come from the C++ flood engine ([flood-engine.md](flood-engine.
 - `scenario` is optional: `rcp26`, `rcp45` (default) or `rcp85`. `baseline` or any other value is a 400.
 - The answer is `application/pdf` with `Content-Disposition: attachment; filename="cork-climate-report.pdf"`, so the browser saves it.
 - Contents: the county and the scenario, temperature and precipitation (annual) for the baseline and every future period with the change, sea-level rise for every year in the data for coastal counties, a note that these are projections, not forecasts, and the data sources with their attribution and licence.
-- The look follows the site (`frontend/src/styles/theme.css`): the green header, the scenario colours and the grey table headers.
+- The look follows the site (`frontend/src/styles/theme.css`) on white pages for printing: the logo on a dark header, headline figures, the scenario colours and sea-level bars. It uses the site fonts (Inter, Space Grotesk, JetBrains Mono), embedded from `climate/fonts/` under the SIL Open Font License (`OFL.txt`).
 
 ## Accounts (CCD-294, CCD-427, CCD-441)
 
