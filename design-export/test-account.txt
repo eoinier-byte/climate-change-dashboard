@@ -1,0 +1,4 @@
+Local test account for reviewing PRs (localhost only)
+username: review_tester
+email: review_tester@example.com
+password: Review--zZfQVRaIB-6
