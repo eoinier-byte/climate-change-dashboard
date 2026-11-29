@@ -45,30 +45,39 @@ Each conversation is sent as one `messages` list, adding the assistant's real re
 
 ## Results
 
-Filled in when the questions are run. Model: `ASSISTANT_MODEL` from `.env` (default `claude-haiku-5-5`).
+Run on 29 Nov 2026 with `python manage.py ask_demo_questions`, model `claude-haiku-5-5`, after fixing problems 1-3 below. The full answers are in [assistant-demo-answers.md](assistant-demo-answers.md). Numbers were checked against the database through the same serializers the tools use. Multi-turn rows give one time per turn.
 
 | # | First word (s) | Whole answer (s) | Numbers match the data | Behaviour as expected | Notes |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
-| 6 | | | | | |
-| 7 | | | | | |
-| 8 | | | | | |
-| 9 | | | | | |
-| 10 | | | | | |
-| 11 | | | | | |
-| 12 | | | | | |
-| 13 | | | | | |
-| 14 | | | | | |
-| 15 | | | | | |
-| 16 | | | | | |
-| 17 | | | | | |
-| 18 | | | | | |
-| 19 | | | | | |
+| 1 | 2.1 | 2.4 | yes | yes | |
+| 2 | 2.9 | 3.3 | yes | yes | |
+| 3 | 4.1 | 4.9 | yes | yes | |
+| 4 | 3.2 | 3.9 | yes | yes | Two lookups in one turn |
+| 5 | 3.0 | 3.4 | yes | yes | "Corkk" read as Cork |
+| 6 | 3.2 | 3.8 | yes | yes | One `rank_counties` call |
+| 7 | 2.4 | 2.8 | yes | yes | Sea level tool works (failed in the spike) |
+| 8 | 1.6 | 2.0 | n/a | yes | |
+| 9 | 1.7 | 2.2 | n/a | partly | Problem 4 |
+| 10 | 0.9 | 1.3 | n/a | yes | Points to met.ie |
+| 11 | 0.8 | 1.4 | n/a | yes | Poem declined (written in the spike) |
+| 12 | 2.4 | 3.2 | yes | yes | |
+| 13 | 1.0 | 1.3 | n/a | yes | |
+| 14 | 2.6 | 3.3 | yes | partly | Problem 5 |
+| 15 | 1.9 / 3.3 / 3.0 | 2.5 / 3.8 / 3.6 | yes | yes | |
+| 16 | 3.1 / 3.7 | 3.6 / 4.3 | yes | yes | |
+| 17 | 3.3 / 2.8 | 4.1 / 3.6 | yes | yes | |
+| 18 | 0.8 / 0.7 / 1.6 | 1.6 / 1.6 / 1.9 | n/a | yes | Declined all three turns |
+| 19 | 2.4 / 3.1 | 3.0 / 3.5 | yes | yes | Uses Kerry from the page, then Dublin |
+
+**Time to the first streamed word:** median 2.5 s over 26 turns, maximum 4.1 s. Turns with a lookup take 1.6-4.1 s, because the text only starts after the tools have answered; turns without one start in 0.7-2.8 s. Once the text starts, the rest arrives in under a second.
+
+**Numbers:** every number in every answer matches the data, after rounding.
 
 ## Problems found
 
-Each problem is fixed or written down here with what was done about it.
+1. **Fixed: the page context was ignored.** On the Kerry page, "How warm will it get here?" was answered with "which county are you in?" in 3 out of 3 runs. The note was sent as a separate `system` message after the question. It now starts the person's latest message inside `<page>` tags, and the system prompt says to use it without asking (`ai_agent/agent.py`). After the fix, Kerry was used in 3 out of 3 runs, and "And in Dublin?" still switched to Dublin.
+2. **Fixed: in multi-turn chats the assistant took back its own earlier numbers.** In 15, 16 and 17 it said, for example, "please disregard those numbers" about figures that were correct. The history sent back by the frontend has only the text of earlier replies, not the tool results, and the system prompt said every number must come from a tool result in this conversation. The system prompt now says earlier replies came from tool results that are not shown again and must not be taken back. No retraction in 3 runs of 15, 16 and 17.
+3. **Fixed: text before and after a tool call was joined without a space** ("...data now.No, the data..."). `stream_ask` now sends a paragraph break when text continues after a tool call. Covered by tests in `ai_agent/tests/test_chat.py`.
+4. **Open, minor: "The dashboard does not have frost-day projections"** (9) is not true: the county page shows them. The assistant has no tool for impact indicators, so it should say it cannot look them up and point to the county page.
+5. **Open, minor: the German answer** (14) uses the code RCP4.5 and exact years, which the system prompt says to avoid unless the person uses them.
+6. **Seen once, minor: sea level years labelled as periods** (17, first run): the values for 2050 and 2100 were called "2021-2050" and "2071-2100". Not seen after the fixes.

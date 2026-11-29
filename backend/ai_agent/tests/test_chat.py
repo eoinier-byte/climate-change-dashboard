@@ -169,16 +169,38 @@ class StreamAskTestCase(MockedClientMixin, ProjectionTestCase):
             ['get_projections', 'get_sea_level', 'rank_counties', 'show_on_map'],
         )
 
-    def test_page_context_is_added_as_last_system_message(self):
+    def test_page_context_starts_the_last_user_message(self):
         tool_runner = self.mock_runner(FakeStream([text('Hi')]))
-        self.ask(context={'county': self.county, 'variable': 'precipitation'})
+        history = [
+            {'role': 'user', 'content': 'How much warmer will Cork get?'},
+            {'role': 'assistant', 'content': 'About 0.8 °C around mid-century.'},
+            {'role': 'user', 'content': 'And here?'},
+        ]
+        self.ask(history, context={'county': self.county, 'variable': 'precipitation'})
         self.assertEqual(
             tool_runner.call_args.kwargs['messages'],
             [
-                *MESSAGES,
-                {'role': 'system', 'content': 'The person is looking at Cork, precipitation on the dashboard.'},
+                *history[:-1],
+                {
+                    'role': 'user',
+                    'content': '<page>The person is looking at Cork, precipitation on the dashboard.</page>\n\n'
+                    'And here?',
+                },
             ],
         )
+
+    def test_text_before_and_after_a_tool_call_is_separated(self):
+        self.mock_runner(
+            FakeStream([text('Let me look.')], stop_reason='tool_use', tools=[tool_use('get_projections', CORK_INPUT)]),
+            FakeStream([text('About '), text('0.8 °C.')]),
+        )
+        texts = [event['text'] for event in self.ask() if event['type'] == 'text']
+        self.assertEqual(''.join(texts), 'Let me look.\n\nAbout 0.8 °C.')
+
+    def test_no_separator_when_the_first_turn_has_no_text(self):
+        self.mock_runner(tool_turn(tool_use('get_projections', CORK_INPUT)), FakeStream([text('About 0.8 °C.')]))
+        texts = [event['text'] for event in self.ask() if event['type'] == 'text']
+        self.assertEqual(texts, ['About 0.8 °C.'])
 
     def test_context_without_county_adds_nothing(self):
         tool_runner = self.mock_runner(FakeStream([text('Hi')]))
@@ -249,11 +271,13 @@ class DescribePageTestCase(ProjectionTestCase):
     def test_county_and_variable(self):
         self.assertEqual(
             describe_page({'county': self.county, 'variable': 'temperature'}),
-            'The person is looking at Cork, temperature on the dashboard.',
+            '<page>The person is looking at Cork, temperature on the dashboard.</page>',
         )
 
     def test_county_only(self):
-        self.assertEqual(describe_page({'county': self.county}), 'The person is looking at Cork on the dashboard.')
+        self.assertEqual(
+            describe_page({'county': self.county}), '<page>The person is looking at Cork on the dashboard.</page>'
+        )
 
     def test_no_context(self):
         self.assertIsNone(describe_page(None))
@@ -315,7 +339,11 @@ class ChatViewTestCase(MockedClientMixin, ProjectionTestCase):
         self.body(self.post(context={'county': 'cork', 'variable': 'precipitation'}))
         self.assertEqual(
             tool_runner.call_args.kwargs['messages'][-1],
-            {'role': 'system', 'content': 'The person is looking at Cork, precipitation on the dashboard.'},
+            {
+                'role': 'user',
+                'content': '<page>The person is looking at Cork, precipitation on the dashboard.</page>\n\n'
+                f'{MESSAGES[-1]["content"]}',
+            },
         )
 
     def test_get_not_allowed(self):

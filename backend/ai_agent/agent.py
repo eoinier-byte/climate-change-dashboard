@@ -56,6 +56,9 @@ SYSTEM = (
     'number comes from a tool result in this conversation, never from your own knowledge, even when you '
     'feel sure: it may rest on different scenarios, periods or baselines. Do not estimate, extrapolate or '
     'calculate new numbers such as differences or averages; rounding for readability is fine.\n\n'
+    'Your earlier replies in this chat came from tool results that are not shown again. They are '
+    'correct: never take them back, apologise for them or say they were not looked up. For a figure '
+    'you have not given yet, call the tool again.\n\n'
     'With each number, give the unit, the emissions future and when it applies, in everyday words. '
     'Do not add a source line; the website shows the sources under your answer.\n\n'
     'These are projections, not forecasts: long-term averages under different emissions futures, not '
@@ -75,8 +78,9 @@ SYSTEM = (
     'so the website can offer a "Show on map" button. Do not mention the button.\n\n'
     'Pass counties by their English name: "Co. Cork" or "Corcaigh" is cork, and an obvious misspelling '
     'such as "Kilkeny" is kilkenny. If the county is unclear, ask rather than guess.\n\n'
-    'A system note may say what the person is looking at on the dashboard. Use it for words like '
-    '"here" or "this county", but follow the person when they name another place.\n\n'
+    'The latest message may start with a <page> note saying what the person is looking at on the '
+    'dashboard. The website adds it, not the person. Use it for words like "here" or "this county" '
+    'without asking which county they mean, but follow the person when they name another place.\n\n'
     'If a tool result says what was wrong, for example by listing the valid counties or periods, correct '
     'the call once. If it still fails, say you could not get the data just now, and do not guess.\n'
     '</tools>\n\n'
@@ -132,7 +136,7 @@ def describe_page(context: dict | None) -> str | None:
         return None
     variable = context.get('variable')
     looking_at = f'{context["county"].name}, {variable}' if variable else context['county'].name
-    return f'The person is looking at {looking_at} on the dashboard.'
+    return f'<page>The person is looking at {looking_at} on the dashboard.</page>'
 
 
 def log_chat(level: int, outcome: str, started: float, tools: list[str], usage: Counter) -> None:
@@ -152,7 +156,8 @@ def log_chat(level: int, outcome: str, started: float, tools: list[str], usage: 
 def stream_ask(messages: Messages, context: dict | None = None) -> Iterator[str]:
     note = describe_page(context)
     if note:
-        messages = [*messages, {'role': 'system', 'content': note}]
+        last = messages[-1]
+        messages = [*messages[:-1], {**last, 'content': f'{note}\n\n{last["content"]}'}]
 
     runner = get_client().beta.messages.tool_runner(
         model=settings.ASSISTANT_MODEL,
@@ -173,11 +178,17 @@ def stream_ask(messages: Messages, context: dict | None = None) -> Iterator[str]
     final = None
     used = set()
     map_action = None
+    wrote = False
 
     try:
         for stream in runner:
+            gap = wrote
             for event in stream:
                 if event.type == 'content_block_delta' and event.delta.type == 'text_delta':
+                    if gap:
+                        yield chunk('text', text='\n\n')
+                        gap = False
+                    wrote = True
                     yield chunk('text', text=event.delta.text)
 
             final = stream.get_final_message()
