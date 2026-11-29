@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { formErrorsFrom } from '../auth/formErrors';
 import { validateLogin } from '../auth/validation';
+import AuthLayout from '../components/AuthLayout';
 import FormField from '../components/FormField';
 import { useAuth } from '../hooks/useAuth';
 import { ROUTES } from '../routes';
-import '../styles/auth.css';
 
 const FIELDS = ['login', 'password'];
 
@@ -45,7 +45,7 @@ export default function Login() {
   };
 
   return (
-    <main className="auth-page">
+    <AuthLayout>
       <h1>Log in</h1>
       <p>
         New here? <Link to={ROUTES.register}>Create an account</Link>.
@@ -75,6 +75,7 @@ export default function Login() {
           type="password"
           label="Password"
           autoComplete="current-password"
+          labelAction={<Link to={ROUTES.forgotPassword}>Forgot your password?</Link>}
           value={values.password}
           onChange={change}
           error={errors.password}
@@ -84,9 +85,6 @@ export default function Login() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
-      <p>
-        <Link to={ROUTES.forgotPassword}>Forgot your password?</Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

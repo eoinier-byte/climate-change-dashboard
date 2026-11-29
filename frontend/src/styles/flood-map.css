@@ -1,4 +1,4 @@
-/* Flood map on the Flooding page (CCD-377) */
+/* Flood map on the Flooding page (CCD-377): map box, slider, mode choice and dropdowns. Colours come from theme.css. */
 .flood-map {
   margin: 0;
 }
@@ -6,14 +6,15 @@
 /* The map box. Loading and errors sit on top of it, so the page does not jump. */
 .flood-map__stage {
   position: relative;
+  isolation: isolate; /* keeps Leaflet's layers under the sticky nav bar */
 }
 
-.flood-map__map {
+.flood-map .flood-map__map {
   height: 26rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  /* The sea: anything that is not a county */
-  background: #dbe9f4;
+  border-radius: var(--radius-lg);
+  /* The sea: anything that is not a county. Leaflet sets its own background, hence ".flood-map" twice over. */
+  background: #0b2540;
 }
 
 .flood-map__status {
@@ -24,7 +25,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: rgb(255 255 255 / 0.85);
+  background: var(--color-overlay);
 }
 
 .flood-map__controls {
@@ -50,13 +51,15 @@
 .flood-map__scale {
   display: flex;
   justify-content: space-between;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 .flood-map__counter {
   margin: var(--space-4) 0 var(--space-2);
-  font-size: 1.125rem;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
 }
 
 .flood-map__total {
@@ -75,7 +78,7 @@
 }
 
 @media (max-width: 40rem) {
-  .flood-map__map {
+  .flood-map .flood-map__map {
     height: 20rem;
   }
 }
@@ -118,13 +121,32 @@
 }
 
 .flood-map__pick select {
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
   font: inherit;
 }
 
 .flood-map__projection {
   flex-basis: 100%;
   margin: 0;
+}
+/* On wide screens the controls and the counter sit beside the map (design/Flooding.dc.html) */
+@media (min-width: 60rem) {
+  .flood-map:has(.flood-map__controls) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .flood-map:has(.flood-map__controls) .flood-map__controls {
+    margin-top: 0;
+  }
+
+  .flood-map__credit {
+    grid-column: 1 / -1;
+  }
 }

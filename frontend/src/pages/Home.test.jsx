@@ -20,7 +20,7 @@ function renderHome() {
 describe('home page', () => {
   it('has a title and says projections, not forecasts', () => {
     renderHome();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/climate projections/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/three futures for Ireland/i);
     expect(screen.getByText(/not forecasts/i)).toBeTruthy();
   });
 
@@ -30,26 +30,30 @@ describe('home page', () => {
     expect(document.getElementById('map-root')).not.toBeNull();
   });
 
-  it('draws the three scenario maps inside the map area (CCD-379)', () => {
+  it('draws one map of the 26 counties for the selected scenario inside the map area (CCD-379)', () => {
     renderHome();
     const mapArea = document.getElementById('map-root');
-    const maps = within(mapArea).getByRole('region', { name: 'County maps' });
-    expect(within(maps).getAllByRole('figure')).toHaveLength(3);
-    expect(within(maps).getAllByRole('link')).toHaveLength(26 * 3);
+    expect(within(mapArea).getByRole('radio', { name: 'A middle path (RCP4.5)' }).checked).toBe(true);
+    const card = within(mapArea).getByRole('region', { name: 'County map' });
+    const maps = within(card).getAllByRole('group', { name: /^Map of / });
+    expect(maps).toHaveLength(1);
+    expect(maps[0].getAttribute('aria-label')).toContain('on a middle path');
+    expect(within(maps[0]).getAllByRole('button')).toHaveLength(26);
   });
 
-  it('has a Compare section under the maps, with its own settings in the address', () => {
+  it('has a Compare banner under the maps that only links to the Compare page', () => {
     renderHome();
     const section = screen.getByRole('region', { name: 'Compare' });
-    expect(within(section).getByRole('radio', { name: 'One county, several scenarios' })).toBeTruthy();
-    expect(within(section).getByRole('radio', { name: 'Two counties, one scenario' })).toBeTruthy();
+    expect(within(section).getByRole('link', { name: 'Compare' }).getAttribute('href')).toBe('/compare');
+    expect(within(section).queryByRole('button')).toBeNull();
   });
 
   it('links to all 26 county dashboards', () => {
     renderHome();
-    const list = screen.getByRole('heading', { name: 'Or choose a county' }).parentElement;
+    const list = screen.getByRole('region', { name: 'All 26 counties' });
     const links = within(list).getAllByRole('link');
     expect(links).toHaveLength(26);
-    expect(within(list).getByRole('link', { name: 'Cork' }).getAttribute('href')).toBe('/county/cork');
+    expect(within(list).getByRole('link', { name: /Cork/ }).getAttribute('href')).toBe('/county/cork');
+    expect(within(list).getByRole('button', { name: 'Most warming' }).getAttribute('aria-pressed')).toBe('true');
   });
 });

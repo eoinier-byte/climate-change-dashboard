@@ -10,8 +10,9 @@ import { ROUTES, countyPath } from '../routes';
 
 // [link text, where it goes, heading of the page it opens]
 const links = [
-  ['Map', ROUTES.home, /climate projections/i],
-  ['Flooding', ROUTES.seaLevel, 'Flooding'],
+  ['Map', ROUTES.home, /three futures for Ireland/i],
+  ['Compare', ROUTES.compare, 'Compare counties'],
+  ['Flooding', ROUTES.seaLevel, 'Flooding in Clare'],
   ['About', ROUTES.about, 'About'],
   ['Login', ROUTES.login, 'Log in'],
 ];
@@ -25,7 +26,6 @@ function renderAt(path) {
 }
 
 const mainNav = () => screen.getByRole('navigation', { name: 'Main' });
-const menuButton = () => screen.getByRole('button', { name: 'Menu' });
 
 describe('navigation bar', () => {
   it('is on the page with a link to each main page', () => {
@@ -47,32 +47,6 @@ describe('navigation bar', () => {
     const nav = within(mainNav());
     expect(nav.getByRole('link', { name: 'About' }).getAttribute('aria-current')).toBe('page');
     expect(nav.getByRole('link', { name: 'Map' }).getAttribute('aria-current')).toBeNull();
-  });
-
-  it('opens and closes the phone menu with the Menu button', async () => {
-    const user = userEvent.setup();
-    renderAt(ROUTES.home);
-    expect(menuButton().getAttribute('aria-expanded')).toBe('false');
-    await user.click(menuButton());
-    expect(menuButton().getAttribute('aria-expanded')).toBe('true');
-    await user.click(menuButton());
-    expect(menuButton().getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('closes the phone menu with Escape', async () => {
-    const user = userEvent.setup();
-    renderAt(ROUTES.home);
-    await user.click(menuButton());
-    await user.keyboard('{Escape}');
-    expect(menuButton().getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('closes the phone menu after choosing a link', async () => {
-    const user = userEvent.setup();
-    renderAt(ROUTES.home);
-    await user.click(menuButton());
-    await user.click(within(mainNav()).getByRole('link', { name: 'About' }));
-    expect(menuButton().getAttribute('aria-expanded')).toBe('false');
   });
 });
 

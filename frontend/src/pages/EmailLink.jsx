@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import AuthLayout, { StatusIcon } from '../components/AuthLayout';
 import Loading from '../components/Loading';
 import { useAuth } from '../hooks/useAuth';
 import { verifyEmailLink } from '../services/api';
 import { ROUTES } from '../routes';
-import '../styles/auth.css';
 
 // The pages the other two emails link to (CCD-436). Both call POST /auth/verify/{user_id}/{code}/:
 //   kind="register"  /verify-email/{user_id}/{code}   "confirm your email" after registering
@@ -65,13 +65,13 @@ export default function EmailLink({ kind = 'register' }) {
   const text = TEXT[kind] ?? TEXT.register;
   const signedIn = authStatus === 'signedIn';
 
-  if (result === 'checking') return <main className="auth-page"><Loading message="Checking your link…" /></main>;
+  if (result === 'checking') return <AuthLayout><Loading message="Checking your link…" /></AuthLayout>;
 
   if (result === 'ok') {
     return (
-      <main className="auth-page auth-result">
+      <AuthLayout>
         <div role="status">
-          <span className="auth-result__icon" aria-hidden="true">✓</span>
+          <StatusIcon kind="ok" />
           <h1>{text.title}</h1>
           <p>{text.body}</p>
         </div>
@@ -80,13 +80,14 @@ export default function EmailLink({ kind = 'register' }) {
             {signedIn ? 'Go to your account' : 'Log in'}
           </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   if (result === 'taken') {
     return (
-      <main className="auth-page auth-result">
+      <AuthLayout>
+        <StatusIcon kind="bad" />
         <h1>That email is already in use</h1>
         <p>Another account confirmed this address first, so we could not save it. Choose a different email on your account page.</p>
         <p>
@@ -94,13 +95,14 @@ export default function EmailLink({ kind = 'register' }) {
             Go to your account
           </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   if (result === 'expired') {
     return (
-      <main className="auth-page auth-result">
+      <AuthLayout>
+        <StatusIcon kind="time" />
         <h1>This link has expired</h1>
         <p>Links work once and last 1 hour. Log in and ask for a new one from your account page.</p>
         <p>
@@ -108,13 +110,14 @@ export default function EmailLink({ kind = 'register' }) {
             Log in
           </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   if (result === 'unknown') {
     return (
-      <main className="auth-page auth-result">
+      <AuthLayout>
+        <StatusIcon kind="bad" />
         <h1>We do not recognise this link</h1>
         <p>Check that you opened the whole link from the email. You can also log in and ask for a new one from your account page.</p>
         <p>
@@ -122,14 +125,20 @@ export default function EmailLink({ kind = 'register' }) {
             Log in
           </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   return (
-    <main className="auth-page auth-result">
+    <AuthLayout>
+      <StatusIcon kind="bad" />
       <h1>We could not check your link</h1>
       <p>Check your internet connection and reload the page to try again.</p>
-    </main>
+      <p>
+        <button type="button" className="btn btn--secondary" onClick={() => window.location.reload()}>
+          Reload
+        </button>
+      </p>
+    </AuthLayout>
   );
 }

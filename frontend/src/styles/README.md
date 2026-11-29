@@ -4,12 +4,12 @@ The look of the site is defined once, in `theme.css`, as CSS variables. Componen
 
 | Variables | What |
 |---|---|
-| `--color-bg`, `--color-surface`, `--color-border` | Page, panel and line colours |
-| `--color-text`, `--color-text-muted` | Body and secondary text |
+| `--color-bg`, `--color-surface`, `--color-raised`, `--color-border`, `--color-border-strong` | Page, panel, raised box and line colours (dark theme) |
+| `--color-text`, `--color-text-muted`, `--color-text-faint` | Body, secondary and small-label text |
 | `--color-primary`, `--color-primary-dark`, `--color-on-primary` | Brand colour, its hover shade and text on top of it |
 | `--color-focus` | Keyboard focus ring |
 | `--space-1` to `--space-8`, `--radius`, `--max-width` | Spacing and shape |
-| `--font-body`, `--font-size-base`, `--line-height` | Type |
+| `--font-body` (Inter), `--font-heading` (Space Grotesk), `--font-mono` (JetBrains Mono), `--font-size-base`, `--line-height` | Type, loaded from Google Fonts in index.html |
 
 `.btn` and `.btn--secondary` are the shared button styles.
 
@@ -19,9 +19,9 @@ The same three colours are used on every chart and on the map.
 
 | Scenario | Colour | CSS variable | JavaScript |
 |---|---|---|---|
-| RCP2.6 | green `#2e7d32` | `--color-rcp26` | `SCENARIO_COLORS.rcp26` |
-| RCP4.5 | amber `#b45309` | `--color-rcp45` | `SCENARIO_COLORS.rcp45` |
-| RCP8.5 | red `#c62828` | `--color-rcp85` | `SCENARIO_COLORS.rcp85` |
+| RCP2.6 | green `#5cc8a0` | `--color-rcp26` | `SCENARIO_COLORS.rcp26` |
+| RCP4.5 | amber `#f2b14c` | `--color-rcp45` | `SCENARIO_COLORS.rcp45` |
+| RCP8.5 | coral red `#ff7a6e` | `--color-rcp85` | `SCENARIO_COLORS.rcp85` |
 
 Chart.js and Leaflet can't read CSS variables, so import the colours from `scenarioColors.js`:
 
@@ -50,4 +50,4 @@ const options = buildChartOptions({ yTitle: 'cm rise since 1981-2000', unit: 'cm
 </ChartCard>
 ```
 
-Every chart keeps the same scenario colours (above), so a scenario looks the same on every chart. Contrast is checked in `chartOptions.test.js`: each scenario colour is at least 4.5:1 on `--color-bg` and `--color-surface`.
+Every chart keeps the same scenario colours (above), so a scenario looks the same on every chart. Contrast is checked in `chartOptions.test.js`: each scenario colour is at least 4.5:1 on the dark `--color-bg` and `--color-surface`.

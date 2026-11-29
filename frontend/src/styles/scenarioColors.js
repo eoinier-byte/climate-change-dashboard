@@ -2,9 +2,9 @@
 // (theme.test.js fails if they drift apart). Colour must never be the only cue: also use
 // line styles or labels (docs/data-flow.md).
 export const SCENARIO_COLORS = {
-  rcp26: '#2e7d32', // green
-  rcp45: '#b45309', // amber
-  rcp85: '#c62828', // red
+  rcp26: '#5cc8a0', // green
+  rcp45: '#f2b14c', // amber
+  rcp85: '#ff7a6e', // coral red
 };
 
 // The three future scenarios, from lowest to highest emissions.
@@ -24,4 +24,11 @@ export const SCENARIO_PLAIN_NAMES = {
   rcp26: 'If the world cuts emissions',
   rcp45: 'Middle path',
   rcp85: 'If nothing is done',
+};
+
+// Shorter names, where space is tight: the county page's tick boxes and impact cards
+export const SCENARIO_SHORT_NAMES = {
+  rcp26: 'World cuts',
+  rcp45: 'Middle path',
+  rcp85: 'Nothing done',
 };

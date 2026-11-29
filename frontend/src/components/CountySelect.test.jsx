@@ -1,6 +1,6 @@
-// Tests for the "Choose a county" dropdown (CCD-159, CCD-166).
+// Tests for the "Switch county" search box (CCD-159, CCD-166).
 // Uses the shared test helpers (CCD-417): renderWithRouter and mockApiSuccess.
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,21 +30,30 @@ describe('CountySelect', () => {
     mockApiSuccess(api);
   });
 
-  it('lists every county from the API, with the current county selected', async () => {
-    renderAt('cork');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
+  const searchBox = () => screen.findByRole('combobox', { name: 'Switch county' });
 
-    const names = screen.getAllByRole('option').map((option) => option.textContent);
+  it('offers every county from the API', async () => {
+    renderAt('cork');
+    const box = await searchBox();
+
+    const names = Array.from(document.querySelectorAll('datalist option'), (option) => option.value);
     expect(names).toEqual(['Cork', 'Kerry', 'Kildare']);
-    expect(dropdown.value).toBe('cork');
+    expect(box.value).toBe('');
   });
 
-  it('opens the chosen county page', async () => {
+  it('opens the typed county page on Enter', async () => {
     const user = userEvent.setup();
     renderAt('cork');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
 
-    await user.selectOptions(dropdown, 'kerry');
+    await user.type(await searchBox(), 'kerry{Enter}');
+
+    expect(currentLocation()).toBe('/county/kerry');
+  });
+
+  it('opens a county picked from the list straight away', async () => {
+    renderAt('cork');
+
+    fireEvent.change(await searchBox(), { target: { value: 'Kerry' } });
 
     expect(currentLocation()).toBe('/county/kerry');
   });
@@ -52,19 +61,31 @@ describe('CountySelect', () => {
   it('keeps the chosen scenarios and period when switching county (CCD-406)', async () => {
     const user = userEvent.setup();
     renderAt('cork', '?rcp=85&period=2021-2050');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
 
-    await user.selectOptions(dropdown, 'kerry');
+    await user.type(await searchBox(), 'Kerry{Enter}');
 
     expect(currentLocation()).toBe('/county/kerry?rcp=85&period=2021-2050');
   });
 
-  it('shows "Select…" when the county in the URL is not in the list', async () => {
-    renderAt('atlantis');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
+  it('says so, and stays on the page, for a name that is not in the list', async () => {
+    const user = userEvent.setup();
+    renderAt('cork');
 
-    expect(dropdown.value).toBe('');
-    expect(screen.getByRole('option', { name: 'Select…' })).toBeTruthy();
+    await user.type(await searchBox(), 'Atlantis{Enter}');
+
+    expect(screen.getByRole('alert').textContent).toBe('Choose a county from the list.');
+    expect(currentLocation()).toBe('/county/cork');
+  });
+
+  it('jumps to the box when "/" is pressed', async () => {
+    const user = userEvent.setup();
+    renderAt('cork');
+    const box = await searchBox();
+
+    await user.keyboard('/');
+
+    expect(document.activeElement).toBe(box);
+    expect(box.value).toBe('');
   });
 
   it('stays hidden if the county list cannot load', async () => {

@@ -4,9 +4,9 @@
   min-width: 0; /* lets the card shrink to the screen width instead of growing to fit the chart */
   margin: var(--space-6) 0 0;
   padding: var(--space-4);
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
 }
 
 .chart-card__title {
@@ -42,7 +42,9 @@
   margin-top: var(--space-4);
 }
 
-/* The source line is quieter than the summary, but still dark enough to read (7.3:1 on white) */
+/* The source line is quieter than the summary, but still clear enough to read (5.8:1 on the panel) */
 .chart-card__source {
-  color: var(--color-text-muted);
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }

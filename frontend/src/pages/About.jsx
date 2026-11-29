@@ -8,8 +8,11 @@
 //   4. How the flood map works      (CCD-390)
 //   5. Limits of the projections    (CCD-390)
 //   6. Data sources and licences    (CCD-390) - the list is in data/dataSources.js
-import { DATA_SOURCES } from '../data/dataSources';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { DATA_SOURCES }from '../data/dataSources';
 import { MAP_SCENARIOS } from '../hooks/useMapView';
+import { SCENARIO_COLORS } from '../styles/scenarioColors';
 import '../styles/about.css';
 
 // A plain-language explanation of each scenario, by its code. The scenario NAMES are not typed here:
@@ -26,6 +29,44 @@ const SCENARIO_EXPLANATIONS = {
     'This gives the most warming, and shows the highest risk.',
 };
 
+// Ireland's average warming by 2071-2100 against 1976-2005: the mean of the 26 counties in climate_data.csv
+const IRELAND_WARMING = { rcp26: '+0.7 °C', rcp45: '+1.5 °C', rcp85: '+2.7 °C' };
+
+const SECTIONS = [
+  ['projections', 'Projections, not forecasts'],
+  ['scenarios', 'The three scenarios'],
+  ['analogue-method', 'How the climate analogue works'],
+  ['flood-map', 'How the flood map works'],
+  ['limits', 'Limits of the projections'],
+  ['sources', 'Data sources and licences'],
+];
+
+// The "Three 30-year windows" timeline, drawn from 1970 to 2100
+const WINDOWS = [
+  ['baseline', 1976, 2005, 'Baseline 1976–2005'],
+  ['mid', 2021, 2050, '2021–2050'],
+  ['end', 2071, 2100, '2071–2100'],
+];
+const TICKS = [1970, 2000, 2030, 2060, 2100];
+const along = (year) => ((year - 1970) / 130) * 100;
+
+// The section being read: the last one whose top has passed under the nav bar, or the last section
+// once the page cannot scroll any further. It starts at the section named in the address.
+function useActiveSection(hash) {
+  const [active, setActive] = useState(hash.slice(1) || SECTIONS[0][0]);
+  useEffect(() => {
+    const onScroll = () => {
+      const page = document.documentElement;
+      const atEnd = window.innerHeight + window.scrollY >= page.scrollHeight - 2;
+      const passed = SECTIONS.filter(([id]) => document.getElementById(id)?.getBoundingClientRect().top <= 160);
+      setActive((atEnd ? SECTIONS.at(-1) : (passed.at(-1) ?? SECTIONS[0]))[0]);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return [active, setActive];
+}
+
 // The flood map's limits, from docs/flood-engine.md section 7
 const FLOOD_LIMITS = [
   'It is not a flood forecast. It shows land that is below a chosen sea level and connected to the sea, not a real flood.',
@@ -38,6 +79,14 @@ const FLOOD_LIMITS = [
 ];
 
 export default function About() {
+  // The router doesn't scroll to a #section by itself (e.g. the footer's "Data sources" link)
+  const { hash } = useLocation();
+  const [active, setActive] = useActiveSection(hash);
+  useEffect(() => {
+    // "?." after scrollIntoView: the test browser does not have it
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'start' });
+  }, [hash]);
+
   return (
     <main className="about-page">
       <h1>About</h1>
@@ -48,14 +97,17 @@ export default function About() {
 
       {/* Contents: links to each section further down the page */}
       <nav className="about-page__contents" aria-label="On this page">
-        <ul>
-          <li><a href="#projections">Projections, not forecasts</a></li>
-          <li><a href="#scenarios">The three scenarios</a></li>
-          <li><a href="#analogue-method">How the climate analogue works</a></li>
-          <li><a href="#flood-map">How the flood map works</a></li>
-          <li><a href="#limits">Limits of the projections</a></li>
-          <li><a href="#sources">Data sources and licences</a></li>
-        </ul>
+        {/* The nav already has this name, so screen readers skip the visible copy */}
+        <p className="about-page__contents-title" aria-hidden="true">On this page</p>
+        <ol>
+          {SECTIONS.map(([id, title]) => (
+            <li key={id}>
+              <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={() => setActive(id)}>
+                {title}
+              </a>
+            </li>
+          ))}
+        </ol>
       </nav>
 
       {/* 1. Projections, not forecasts (CCD-389) */}
@@ -70,6 +122,27 @@ export default function About() {
           That is why the dashboard shows 30-year averages (2021–2050 and 2071–2100) compared with the 1976–2005
           average, and why it shows three scenarios instead of one answer.
         </p>
+        <figure className="about-windows">
+          <figcaption>Three 30-year windows</figcaption>
+          <ul>
+            {WINDOWS.map(([key, from, to, label]) => (
+              <li
+                key={key}
+                className={`about-windows__window about-windows__window--${key}`}
+                style={{ left: `${along(from)}%`, width: `${along(to) - along(from)}%` }}
+              >
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="about-windows__ticks" aria-hidden="true">
+            {TICKS.map((year) => (
+              <span key={year} style={{ left: `${along(year)}%` }}>
+                {year}
+              </span>
+            ))}
+          </div>
+        </figure>
       </section>
 
       {/* 2. The three scenarios (CCD-389). Names from the map's switch, in the same order. */}
@@ -81,11 +154,14 @@ export default function About() {
         </p>
         <dl className="about-page__scenarios">
           {MAP_SCENARIOS.map(({ value, plain, rcp }) => (
-            <div key={value} className="about-page__scenario">
+            <div key={value} className="about-page__scenario" style={{ '--scenario': SCENARIO_COLORS[value] }}>
               <dt>
                 {plain} <span className="about-page__code">({rcp})</span>
               </dt>
-              <dd>{SCENARIO_EXPLANATIONS[value]}</dd>
+              <dd className="about-page__scenario-text">{SCENARIO_EXPLANATIONS[value]}</dd>
+              <dd className="about-page__average">
+                <strong>{IRELAND_WARMING[value]}</strong> <span>Ireland, by 2071–2100</span>
+              </dd>
             </div>
           ))}
         </dl>
@@ -113,12 +189,14 @@ export default function About() {
           The match is shown as a similarity score (Low, Moderate or High). It measures how close the three numbers
           are. <strong>It is not a probability and not a forecast.</strong>
         </p>
-        <p>Limits:</p>
+        <div className="about-page__limits">
+        <p><strong>Limits</strong></p>
         <ul>
           <li>Only three numbers are compared. Sunshine, wind, humidity and extreme weather are not.</li>
           <li>The two baselines are slightly different periods (1970–2000 and 1976–2005).</li>
           <li>A city&apos;s value is the value of the map square it is in, about 12 × 18 km.</li>
         </ul>
+        </div>
       </section>
 
       {/* 4. How the flood map works (CCD-390) */}
@@ -129,18 +207,20 @@ export default function About() {
           to 2 m above today&apos;s average, and connected to the sea. It is a simplified &quot;bathtub&quot; model: the
           sea is raised like water in a bath, and any low land it can reach is shown as flooded.
         </p>
-        <p>Limits:</p>
+        <div className="about-page__limits">
+        <p><strong>Limits</strong></p>
         <ul>
           {FLOOD_LIMITS.map((limit) => (
             <li key={limit}>{limit}</li>
           ))}
         </ul>
+        </div>
       </section>
 
       {/* 5. Limits of the projections (CCD-390) */}
       <section id="limits" aria-labelledby="limits-heading">
         <h2 id="limits-heading">Limits of the projections</h2>
-        <ul>
+        <ul className="about-page__limits">
           <li>Projections come from climate models, which simplify the real world. Different models give different answers.</li>
           <li>
             They are 30-year averages over a whole county, so they do not show single hot days, storms, or differences
@@ -161,12 +241,8 @@ export default function About() {
           {DATA_SOURCES.map((source) => (
             <li key={source.name} className="about-page__source">
               <h3>{source.name}</h3>
-              <p>
-                <strong>From:</strong> {source.provider}
-              </p>
-              <p>
-                <strong>Used for:</strong> {source.usedFor}
-              </p>
+              <p>By {source.provider}</p>
+              <p>{source.usedFor}</p>
               <p>
                 <strong>Licence:</strong> <a href={source.licenceUrl}>{source.licence}</a>
               </p>

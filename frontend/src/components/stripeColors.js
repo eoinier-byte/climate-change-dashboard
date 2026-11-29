@@ -1,36 +1,25 @@
 // Colours and rows for the warming stripes (CCD-391).
 // All the number work lives here, so WarmingStripes.jsx only draws what it is given
 // and this file is easy to test.
+import { WARM_RAMP, warmColour } from './warmRamp';
 
-// The usual warming-stripes colours, from the coolest value (blue) to the warmest (red).
-// Plain colours, not CSS variables, because the stripes are worked out here in JavaScript.
-// NOTE: red here means "warmer", not the RCP8.5 scenario. Each row is named in text.
-export const STRIPE_RAMP = ['#2166ac', '#67a9cf', '#d1e5f0', '#f7f7f7', '#fddbc7', '#ef8a62', '#b2182b'];
-
-// "#2166ac" -> [33, 102, 172]
-function hexToRgb(hex) {
-  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
-}
-
-// [33, 102, 172] -> "#2166ac"
-function rgbToHex(rgb) {
-  return `#${rgb.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
-}
+// The colours of the home page maps (warmRamp.js): deep purple for the coolest value shown to pale yellow
+// for the warmest. The scale runs over this county's own values, not the maps' scale for all counties.
+export const STRIPE_RAMP = WARM_RAMP;
 
 // The colour for one value, given the coolest (min) and warmest (max) value being shown.
-// min gets the first blue, max gets the last red, values between get a mix of the two nearest colours.
 export function stripeColor(value, min, max) {
-  const last = STRIPE_RAMP.length - 1;
   // If every value is the same there is no range, so use the middle colour
-  const position = max === min ? last / 2 : Math.min(Math.max((value - min) / (max - min), 0), 1) * last;
+  return max === min ? warmColour(0.5, 0, 1) : warmColour(value, min, max);
+}
 
-  const lower = Math.floor(position);
-  const upper = Math.min(lower + 1, last);
-  const share = position - lower;
-
-  const from = hexToRgb(STRIPE_RAMP[lower]);
-  const to = hexToRgb(STRIPE_RAMP[upper]);
-  return rgbToHex(from.map((channel, i) => channel + (to[i] - channel) * share));
+// Dark or light text, whichever reads better on a block of this colour
+export function stripeInk(color) {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const channel = parseInt(color.slice(start, start + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#0a1216' : '#ffffff';
 }
 
 // Turns a temperature series from buildSeries() into what WarmingStripes draws.

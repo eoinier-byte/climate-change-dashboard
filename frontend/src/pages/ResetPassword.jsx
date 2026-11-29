@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { formErrorsFrom } from '../auth/formErrors';
 import { validateNewPassword } from '../auth/validation';
+import AuthLayout, { StatusIcon } from '../components/AuthLayout';
 import FormField from '../components/FormField';
 import Loading from '../components/Loading';
 import { checkResetLink, resetPassword } from '../services/api';
 import { ROUTES } from '../routes';
-import '../styles/auth.css';
 
 const FIELDS = ['new_password', 'new_password2'];
 
@@ -33,11 +33,12 @@ export default function ResetPassword() {
     return () => controller.abort();
   }, [userId, code]);
 
-  if (link === 'checking') return <main className="auth-page"><Loading message="Checking your link…" /></main>;
+  if (link === 'checking') return <AuthLayout><Loading message="Checking your link…" /></AuthLayout>;
 
   if (link === 'gone') {
     return (
-      <main className="auth-page">
+      <AuthLayout>
+        <StatusIcon kind="time" />
         <h1>This link has expired</h1>
         <p>Links work once and last 1 hour. Ask for a new one and we will email it to you.</p>
         <p>
@@ -45,26 +46,32 @@ export default function ResetPassword() {
             Ask for a new link
           </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   if (link === 'error') {
     return (
-      <main className="auth-page">
+      <AuthLayout>
+        <StatusIcon kind="bad" />
         <h1>We could not check your link</h1>
-        <p>Check your internet connection and reload the page. If it keeps happening, ask for a new link.</p>
-        <p>
+        <p>Check your internet connection and reload the page to try again.</p>
+        <div className="auth-actions">
+          <button type="button" className="btn btn--secondary" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+          {/* In case reloading does not help */}
           <Link to={ROUTES.forgotPassword}>Ask for a new link</Link>
-        </p>
-      </main>
+        </div>
+      </AuthLayout>
     );
   }
 
   if (done) {
     return (
-      <main className="auth-page">
+      <AuthLayout>
         <div role="status">
+          <StatusIcon kind="ok" />
           <h1>Password changed</h1>
           <p>You can now log in with your new password.</p>
         </div>
@@ -73,7 +80,7 @@ export default function ResetPassword() {
             Log in
           </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
@@ -103,7 +110,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <main className="auth-page">
+    <AuthLayout>
       <h1>Choose a new password</h1>
       <p>This link works once. After you save, any other reset links we sent you stop working.</p>
 
@@ -119,6 +126,7 @@ export default function ResetPassword() {
           id="reset-new"
           name="new_password"
           type="password"
+          strength
           label="New password"
           hint="At least 8 characters, not a common password, not only numbers."
           autoComplete="new-password"
@@ -140,6 +148,6 @@ export default function ResetPassword() {
           {busy ? 'Saving…' : 'Set new password'}
         </button>
       </form>
-    </main>
+    </AuthLayout>
   );
 }

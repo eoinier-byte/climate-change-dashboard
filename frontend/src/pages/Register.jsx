@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { formErrorsFrom } from '../auth/formErrors';
 import { MIN_PASSWORD_LENGTH, validateRegister } from '../auth/validation';
+import AuthLayout, { StatusIcon } from '../components/AuthLayout';
 import FormField from '../components/FormField';
 import { useAuth } from '../hooks/useAuth';
 import { ROUTES } from '../routes';
-import '../styles/auth.css';
 
 const FIELDS = ['username', 'email', 'password', 'password2'];
 
@@ -23,16 +23,19 @@ export default function Register() {
 
   if (createdFor) {
     return (
-      <main className="auth-page">
+      <AuthLayout>
+        <StatusIcon kind="mail" />
         <h1>Check your email</h1>
         <p>
           Your account has been created and you are signed in. We sent a confirmation link to <strong>{createdFor}</strong>.
           Open it to confirm your email address.
         </p>
         <p>
-          <Link to={ROUTES.home}>Back to the map</Link>
+          <Link to={ROUTES.home} className="btn btn--secondary">
+            Back to the map
+          </Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
@@ -74,7 +77,7 @@ export default function Register() {
   };
 
   return (
-    <main className="auth-page">
+    <AuthLayout>
       <h1>Register</h1>
       <p>
         Already have an account? <Link to={ROUTES.login}>Log in</Link>.
@@ -104,6 +107,7 @@ export default function Register() {
           name="email"
           type="email"
           label="Email"
+          placeholder="name@example.com"
           autoComplete="email"
           value={values.email}
           onChange={change}
@@ -113,6 +117,7 @@ export default function Register() {
           id="register-password"
           name="password"
           type="password"
+          strength
           label="Password"
           hint={`At least ${MIN_PASSWORD_LENGTH} characters, not a common password.`}
           autoComplete="new-password"
@@ -135,6 +140,6 @@ export default function Register() {
           {busy ? 'Creating your account…' : 'Create account'}
         </button>
       </form>
-    </main>
+    </AuthLayout>
   );
 }

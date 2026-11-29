@@ -6,12 +6,15 @@
 // e.g. /sea-level?county=cork&rcp=85 shows Cork under the high-emissions scenario only.
 //
 // Sections:
-//   1. Controls      - the coastal county dropdown and the "Show scenarios" tick boxes (CCD-174)
-//   2. Numbers       - the 2050 and 2100 cards (CCD-171, CCD-172)
-//   3. Chart         - the sea-level rise chart from 2020 to 2100 (SeaLevelChart, CCD-407)
-//   4. Flood map     - the flood layer with a sea-level slider and km² counter (FloodMap, CCD-377)
-import { useEffect, useState } from 'react';
+//   1. Header        - title, link to the county page, and one link for each coastal county
+//                      The county links are one row that scrolls sideways; then the "Ask Boreas" strip.
+//   2. Flood map     - the flood layer with a sea-level slider and km² counter (FloodMap, CCD-377)
+//   3. Rise          - the "Show scenarios" tick boxes (CCD-174), the sea-level rise chart from 2020 to 2100
+//                      (SeaLevelChart, CCD-407) with the 2050 and 2100 figures beside it (CCD-171, CCD-172)
+//   4. Notes         - how to read the flood map
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import AskBoreas from '../components/AskBoreas';
 import ErrorMessage from '../components/ErrorMessage';
 import FloodMap from '../components/FloodMap';
 import Loading from '../components/Loading';
@@ -29,6 +32,13 @@ import '../styles/sea-level.css';
 
 // The two years with their own card
 const CARD_YEARS = [2050, 2100];
+
+// The flood map's main limits, in short. The full list is on the About page.
+const MAP_NOTES = [
+  ['Still water only', 'Land floods when it sits at or below the new sea level and joins the sea through other flooded land.'],
+  ['90 m squares', 'Each square of land is one height value. Small streets and walls are too fine to show.'],
+  ['Not a flood-risk map', 'It leaves out tides, storm surges, waves, rivers, rain and flood defences.'],
+];
 
 export default function SeaLevel() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,6 +74,14 @@ export default function SeaLevel() {
     };
   }, [slug, attempt]);
 
+  // Scrolls the row of county links so the chosen one can be seen, without moving the page
+  const countiesRef = useRef(null);
+  useEffect(() => {
+    const row = countiesRef.current;
+    const link = row?.querySelector('[aria-current="true"]');
+    if (link) row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
+  }, [slug]);
+
   // Writes one setting into the URL, or removes it when it is empty.
   // replace: true changes the current history entry, so Back leaves the page.
   function updateParam(name, value) {
@@ -73,9 +91,11 @@ export default function SeaLevel() {
     setSearchParams(next, { replace: true });
   }
 
-  // A county was picked in the dropdown
-  function handleCountyChange(event) {
-    updateParam('county', event.target.value);
+  // The address for another county, keeping the other settings
+  function countySearch(county) {
+    const next = new URLSearchParams(searchParams);
+    next.set('county', county);
+    return `?${next}`;
   }
 
   // A scenario was ticked or unticked. All three ticked is the default, so it is left out of the URL.
@@ -94,67 +114,89 @@ export default function SeaLevel() {
 
   return (
     <main className="sea-level-page">
-      <h1>Flooding</h1>
+      {/* 1. Header */}
+      <h1>Flooding in {countyName}</h1>
       <p className="sea-level-page__intro">
-        How much the sea around County {countyName} is projected to rise this century, under three emissions
-        scenarios. These are projections from climate models, not forecasts.
+        Which land around {countyName}&apos;s coast could sit below the sea as it rises, and how fast the sea is
+        projected to rise. Projections from climate models, not forecasts.
+      </p>
+      <p className="sea-level-page__back">
+        <Link to={countyPath(slug)}>All climate projections for {countyName}</Link>
       </p>
 
-      {/* 1. Controls */}
-      <div className="sea-level-page__controls">
-        <div className="sea-level-page__county">
-          {/* htmlFor links the label to the dropdown, for screen readers and clicking */}
-          <label htmlFor="coastal-county">Coastal county</label>
-          <select id="coastal-county" value={slug} onChange={handleCountyChange}>
-            {COASTAL_COUNTIES.map((county) => (
-              <option key={county.slug} value={county.slug}>
-                {county.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <ScenarioFilter selected={selected} onChange={handleScenariosChange} />
-      </div>
+      {/* replace: Back leaves the page rather than stepping through every county */}
+      <nav ref={countiesRef} className="sea-level-page__counties" aria-label="Coastal county">
+        {COASTAL_COUNTIES.map((county) => (
+          <Link
+            key={county.slug}
+            to={{ search: countySearch(county.slug) }}
+            replace
+            aria-current={county.slug === slug ? 'true' : undefined}
+          >
+            {county.name}
+          </Link>
+        ))}
+      </nav>
 
-      {loading && <Loading message="Loading sea-level data…" />}
+      <AskBoreas
+        title={`Ask Boreas about ${countyName}’s coast`}
+        text="He has watched this sea from above for a long time."
+        questions={[`Will ${countyName} flood more often?`, `What would +0.5 m of sea mean for ${countyName}?`]}
+      />
 
-      {!loading && result.error && <ErrorMessage error={result.error} onRetry={handleRetry} />}
-
-      {!loading && result.data && (
-        <>
-          {/* 2. Numbers: 2050 and 2100 side by side */}
-          <section className="sea-level-page__section" aria-labelledby="sea-level-numbers-heading">
-            <h2 id="sea-level-numbers-heading">Projected rise around County {countyName}</h2>
-            <div className="sea-level-page__cards">
-              {CARD_YEARS.map((year) => (
-                <SeaLevelCard key={year} data={result.data} year={year} selected={selected} />
-              ))}
-            </div>
-          </section>
-
-          {/* 3. Chart: every decade from 2020 to 2100 */}
-          <section className="sea-level-page__section" aria-labelledby="sea-level-chart-heading">
-            <h2 id="sea-level-chart-heading">Rise from 2020 to 2100</h2>
-            <SeaLevelChart data={result.data} selected={selected} />
-          </section>
-        </>
-      )}
-
-      {/* 4. Flood map: which land could flood at each sea level, 0 to 2 m.
-          It loads its own data, so it shows even if the sea-level numbers above fail. */}
+      {/* 2. Flood map: which land could flood at each sea level, 0 to 2 m.
+          It loads its own data, so it shows even if the sea-level numbers below fail. */}
       <section className="sea-level-page__section" aria-labelledby="flood-map-heading">
         <h2 id="flood-map-heading">Flood map</h2>
         <p className="sea-level-page__intro">
           Move the slider to see which land in County {countyName} could be under water if the sea rose by that
           much.
         </p>
-                {/* The projections let the map turn "RCP4.5 in 2100" into a flood level (null until they load) */}
+        {/* The projections let the map turn "RCP4.5 in 2100" into a flood level (null until they load) */}
         <FloodMap slug={slug} countyName={countyName} seaLevel={!loading && result.data ? result.data : null} />
       </section>
 
-      <p className="sea-level-page__back">
-        <Link to={countyPath(slug)}>See all climate projections for County {countyName}</Link>
-      </p>
+      {/* 3. Rise. The tick boxes control the cards and the chart. */}
+      <section className="sea-level-page__section" aria-labelledby="sea-level-chart-heading">
+        <h2 id="sea-level-chart-heading">How fast the sea rises</h2>
+        {!loading && result.data?.baseline_period && (
+          <p className="sea-level-page__intro">
+            Rise along {countyName}&apos;s coast compared with the {result.data.baseline_period.replace('-', '–')}{' '}
+            average. Met Office UKCP18.
+          </p>
+        )}
+        <div className="sea-level-page__controls">
+          <ScenarioFilter selected={selected} onChange={handleScenariosChange} />
+        </div>
+
+        {loading && <Loading message="Loading sea-level data…" />}
+
+        {!loading && result.error && <ErrorMessage error={result.error} onRetry={handleRetry} />}
+
+        {!loading && result.data && (
+          <div className="sea-level-page__rise">
+            <SeaLevelChart data={result.data} selected={selected} />
+            <div className="sea-level-page__cards">
+              {CARD_YEARS.map((year) => (
+                <SeaLevelCard key={year} data={result.data} year={year} selected={selected} />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 4. Notes. An h3 on purpose: the end-to-end tests find the "Flood map" h2 by part of its name */}
+      <section className="sea-level-page__section">
+        <h3>How to read the flood map</h3>
+        <ul className="sea-level-page__notes">
+          {MAP_NOTES.map(([title, text]) => (
+            <li key={title}>
+              <strong>{title}</strong>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

@@ -3,6 +3,7 @@
 // file, not by changing these paths.
 export const ROUTES = {
   home: '/',
+  compare: '/compare',
   county: '/county/:slug',
   seaLevel: '/sea-level',
   about: '/about',

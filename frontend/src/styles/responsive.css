@@ -2,10 +2,18 @@
    Page-specific rules live next to each component (nav.css, home.css, ...). */
 
 /* Nothing may make the page scroll sideways */
+/* "clip", not "hidden": hidden makes the body a scroll box, and the sticky nav bar then scrolls away */
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Room under the footer for the bottom tab bar (nav.css) */
+@media (max-width: 48rem) {
+  .app:has(.site-nav) {
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
 }
 
 /* Long words and URLs (footer credits) wrap instead of overflowing */
@@ -20,7 +28,7 @@ body {
   }
 
   h1 {
-    font-size: 1.5rem;
+    font-size: 1.75rem;
   }
 
   .site-nav__inner,

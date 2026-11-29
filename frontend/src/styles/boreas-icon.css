@@ -1,0 +1,30 @@
+/* Boreas's round badge (components/BoreasIcon.jsx) */
+.boreas-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #b5e1f6, #5ba9cf);
+  color: var(--color-on-primary);
+  box-shadow: 0 0 16px rgb(143 208 240 / 0.45);
+}
+
+.boreas-icon svg {
+  width: 52%;
+  height: 52%;
+}
+
+.boreas-icon--small {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.boreas-icon--medium {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.boreas-icon--large {
+  width: 3rem;
+  height: 3rem;
+}

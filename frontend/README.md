@@ -107,7 +107,7 @@ An empty slot shows a dashed "Reserved for CCD-…" box under `npm run dev`, and
 
 ## Testing (CCD-412)
 
-Tests use **Vitest** (the test runner) and **React Testing Library** (renders a component and finds things on it the way a person would: by text, label or role). Test files sit next to the file they test and end in `.test.js` or `.test.jsx`, e.g. `components/SeasonalChart.jsx` → `components/SeasonalChart.test.jsx`.
+Tests use **Vitest** (the test runner) and **React Testing Library** (renders a component and finds things on it the way a person would: by text, label or role). Test files sit next to the file they test and end in `.test.js` or `.test.jsx`, e.g. `components/SeaLevelChart.jsx` → `components/SeaLevelChart.test.jsx`.
 
 ### Running the tests
 
@@ -115,7 +115,7 @@ Tests use **Vitest** (the test runner) and **React Testing Library** (renders a 
 cd frontend
 npm test              # run every test once (what CI runs)
 npx vitest            # watch mode: re-runs tests as you save files (Ctrl+C to stop)
-npx vitest SeasonalChart   # only test files whose name contains "SeasonalChart"
+npx vitest SeaLevelChart   # only test files whose name contains "SeaLevelChart"
 npm run lint          # CI runs ESLint BEFORE the tests, so run this too before pushing
 ```
 

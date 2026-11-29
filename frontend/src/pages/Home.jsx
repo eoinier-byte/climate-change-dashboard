@@ -1,47 +1,88 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import CompareSection from '../components/CompareSection';
 import CountySearch from '../components/CountySearch';
 import HomeMaps from '../components/HomeMaps';
+import Icon from '../components/Icon';
 import { COUNTIES } from '../data/counties';
-import { countyPath } from '../routes';
+import { ROUTES, countyPath } from '../routes';
 import '../styles/home.css';
 
-// Home page. The maps (CCD-379) are drawn inside #map-root, with their scenario and period controls (CCD-383).
+const POPULAR = ['cork', 'dublin', 'galway', 'kerry', 'limerick'].map((slug) =>
+  COUNTIES.find((county) => county.slug === slug),
+);
+
+// Home page (design/Home.dc.html): the hero with the county search, then the explorer inside #map-root
+// (HomeMaps.jsx) and the Compare banner.
 export default function Home() {
+  const [hover, setHover] = useState(null);
+  const [pinned, setPinned] = useState(null);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  // Old shared links (/?compare=1&cmp_county=kerry) open the Compare page with the same choices
+  if ([...searchParams.keys()].some((key) => key === 'compare' || key.startsWith('cmp_'))) {
+    const choices = new URLSearchParams(
+      [...searchParams].filter(([key]) => key.startsWith('cmp_')).map(([key, value]) => [key.slice(4), value]),
+    );
+    return <Navigate to={{ pathname: ROUTES.compare, search: choices.toString() }} replace />;
+  }
+
+  function pin(slug) {
+    setPinned(slug);
+    setHover(null);
+  }
+
   return (
     <main className="home">
       <section className="hero" aria-labelledby="home-title">
-        <h1 id="home-title">Explore Ireland&apos;s climate projections</h1>
+        <p className="hero__badge">26 counties · 3 futures · 1976 → 2100</p>
+        <h1 id="home-title">
+          Three{' '}
+          <span className="hero__underlined">
+            futures
+            <svg viewBox="0 0 220 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              {[6, 12, 18].map((y) => (
+                <path
+                  key={y}
+                  d={`M4 ${y}c18-6 36 6 54 0s36-6 54 0 36 6 54 0 36-6 50 0`}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              ))}
+            </svg>
+          </span>{' '}
+          for Ireland&apos;s climate
+        </h1>
         <p className="hero__intro">
-          See how temperature, rainfall and flooding could change in each of Ireland&apos;s 26
-          counties. These are projections from simplified climate models, not forecasts.
+          How much warmer and wetter each of the 26 counties could get, depending on what the world does next.
+          Projections from climate models, not forecasts.
         </p>
         <CountySearch />
+        <div className="hero__popular" role="group" aria-label="Popular counties">
+          <span>Popular</span>
+          {POPULAR.map(({ slug, name }) => (
+            <button
+              key={slug}
+              type="button"
+              onMouseEnter={() => setHover(slug)}
+              onMouseLeave={() => setHover(null)}
+              onClick={() => navigate(countyPath(slug))}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <a className="hero__cue" href="#futures">
+          Explore the three futures <Icon name="chevron" />
+        </a>
       </section>
 
       <section id="map-root" className="map-area" aria-label="Maps of the 26 counties">
-        <HomeMaps />
+        <HomeMaps hover={hover} pinned={pinned} onHover={setHover} onPin={pin} />
       </section>
 
-      <section id="compare" className="compare-page home-compare" aria-labelledby="home-compare-title">
-        <h2 id="home-compare-title">Compare</h2>
-        <p className="compare-page__intro">
-          See how the climate is projected to change under two emissions scenarios, or compare two counties
-          under the same scenario, and how big the difference between them is.
-        </p>
-        <CompareSection prefix="cmp_" />
-      </section>
-
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Or choose a county</h2>
-        <ul className="county-grid">
-          {COUNTIES.map((county) => (
-            <li key={county.slug}>
-              <Link to={countyPath(county.slug)}>{county.name}</Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <CompareSection />
     </main>
   );
 }

@@ -77,7 +77,7 @@ export default function ProfileDetails({ user, onSaved }) {
 
   return (
     <section className="account-section" aria-labelledby="account-details-title">
-      <h2 id="account-details-title">Your details</h2>
+      <h2 id="account-details-title" className="account-hidden-title">Your details</h2>
 
       <div className="account-photo">
         {user.avatar ? (
@@ -106,7 +106,7 @@ export default function ProfileDetails({ user, onSaved }) {
           onChange={pickPhoto}
         />
       </div>
-      <p className="auth-field__hint">JPEG, PNG or HEIC, at least 100 × 100 pixels, up to 50 MB. Replacing your photo removes the old one.</p>
+      <p className="auth-field__hint">JPEG, PNG or HEIC, at least 100 × 100 px, up to 50 MB. Replacing your photo removes the old one.</p>
       {photoMessage && (
         <p className="auth-field__error" role="alert">
           {photoMessage}

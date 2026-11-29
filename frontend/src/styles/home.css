@@ -1,60 +1,279 @@
-/* Home page (CCD-134). */
+/* Home page (CCD-134): hero and county grid, from design/Home.dc.html. Colours come from theme.css. */
 .home {
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 72.5rem; /* the design's 1160px wrap */
 }
 
 .hero {
-  padding: var(--space-8) var(--space-6);
-  background: linear-gradient(135deg, var(--color-surface), #e3efe9);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: min(calc(100vh - 4rem), 65rem);
+  padding: 1.5rem 0 6rem;
+  text-align: center;
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.875rem;
+  margin: 0;
+  padding: 0 0.875rem;
   border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius) * 2);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero__badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
 }
 
 .hero h1 {
-  font-size: clamp(1.75rem, 4vw + 0.5rem, 2.75rem);
-  color: var(--color-primary-dark);
+  max-width: 62.5rem;
+  margin: 1.125rem 0 0;
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.hero__underlined {
+  position: relative;
+  display: inline-block;
+}
+
+.hero__underlined svg {
+  position: absolute;
+  bottom: -18px;
+  left: 0;
+  width: 100%;
+  height: 20px;
+}
+
+.hero__underlined path:nth-child(1) {
+  stroke: var(--color-primary);
+}
+
+.hero__underlined path:nth-child(2) {
+  stroke: var(--color-rcp45);
+}
+
+.hero__underlined path:nth-child(3) {
+  stroke: var(--color-rcp85);
 }
 
 .hero__intro {
-  max-width: 40rem;
-  font-size: 1.125rem;
+  max-width: 38.75rem;
+  margin: 1.75rem 0 1.5rem;
+  font-size: 1.0625rem;
   color: var(--color-text-muted);
+}
+
+.hero .county-search {
+  width: 100%;
+  max-width: 37.5rem;
+}
+
+.hero__popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-faint);
+}
+
+.hero__popular button {
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero__popular button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.hero__cue {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.hero__cue:hover {
+  color: var(--color-text);
 }
 
 .map-area__canvas {
   overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius) * 2);
+  border-radius: var(--radius-lg);
 }
 
-.county-grid {
+/* "All 26 counties": two columns of numbered rows (design/Home.dc.html) */
+.ranking {
+  margin-top: 6rem;
+}
+
+.ranking__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.ranking__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.ranking__head h2 svg {
+  color: var(--color-primary);
+}
+
+.ranking__head h2,
+.ranking__head p {
+  margin: 0;
+}
+
+.ranking__head p {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.ranking__sort {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.ranking__sort button {
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.5625rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.ranking__sort button[aria-pressed='true'] {
+  background: var(--color-raised);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.ranking__rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--color-border);
 }
 
-.county-grid a {
-  display: block;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-weight: 600;
+.ranking__rows a {
+  display: grid;
+  grid-template-columns: 1.875rem minmax(0, 7rem) minmax(0, 1fr) 4rem 1rem;
+  align-items: center;
+  gap: 0.875rem;
+  height: 3rem;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.county-grid a:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+.ranking__rows a:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
-@media (max-width: 30rem) {
-  .hero {
-    padding: var(--space-6) var(--space-4);
+/* The row's arrow shows on hover and keyboard focus */
+.ranking__arrow {
+  color: var(--color-primary);
+  opacity: 0;
+}
+
+.ranking__rows a:hover .ranking__arrow,
+.ranking__rows a:focus-visible .ranking__arrow {
+  opacity: 1;
+}
+
+.ranking__number,
+.ranking__value {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.ranking__number {
+  color: var(--color-text-faint);
+}
+
+.ranking__value {
+  text-align: right;
+}
+
+.ranking__track {
+  height: 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--color-raised);
+}
+
+.ranking__track span {
+  display: block;
+  height: 100%;
+  border-radius: 0.5rem;
+  background-repeat: no-repeat; /* the colours are set in CountyRanking.jsx */
+}
+
+/* Wide screens: two columns, filled downwards (1 to 13, then 14 to 26) */
+@media (min-width: 54rem) {
+  .ranking__rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(13, auto);
+    grid-auto-flow: column;
+    column-gap: 3rem;
+  }
+}
+
+@media (max-width: 45rem) {
+  .hero h1 {
+    font-size: 2.375rem;
   }
 }

@@ -39,8 +39,10 @@ export default function FavouriteButton({ slug }) {
   if (!signedIn) {
     return (
       <p className="favourite">
-        <Link to={ROUTES.login} state={{ from: location }}>
-          Log in to save this county
+        {/* The words are hidden from view but are still the link's name */}
+        <Link className="icon-button" to={ROUTES.login} state={{ from: location }} title="Log in to save this county">
+          <span aria-hidden="true">☆</span>
+          <span className="visually-hidden">Log in to save this county</span>
         </Link>
       </p>
     );
@@ -66,12 +68,14 @@ export default function FavouriteButton({ slug }) {
     <div className="favourite">
       <button
         type="button"
-        className="btn btn--secondary"
+        className="icon-button"
+        title={saved ? 'Saved' : 'Save county'}
         aria-pressed={saved}
         disabled={busy || !current || current.failed}
         onClick={toggle}
       >
-        <span aria-hidden="true">{saved ? '★' : '☆'}</span> {saved ? 'Saved' : 'Save county'}
+        <span aria-hidden="true">{saved ? '★' : '☆'}</span>
+        <span className="visually-hidden">{saved ? 'Saved' : 'Save county'}</span>
       </button>
       {current?.failed && <p role="alert">We could not check your saved counties.</p>}
       {message && <p role="alert">{message}</p>}

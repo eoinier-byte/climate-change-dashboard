@@ -5,7 +5,7 @@
   gap: var(--space-4) var(--space-8);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg);
+  background: var(--color-surface);
 }
 
 .map-controls fieldset {
@@ -32,7 +32,7 @@
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .map-controls__period {
@@ -61,8 +61,9 @@
 .map-controls__stops {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
 }
 
 .map-controls__play {
@@ -70,11 +71,13 @@
   min-width: 6.5rem;
   padding: var(--space-2) var(--space-4);
   font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-on-primary);
   background: var(--color-primary);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 999px;
+  box-shadow: 0 0 0 6px var(--color-primary-halo);
   cursor: pointer;
 }
 
@@ -85,6 +88,6 @@
 .map-controls__play:focus-visible,
 .map-controls__slider input:focus-visible,
 .map-controls__option input:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

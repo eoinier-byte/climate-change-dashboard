@@ -47,7 +47,7 @@ describe('ImpactsBlock', () => {
     renderBlock();
     const frost = await screen.findByRole('article', { name: 'Frost days' });
 
-    expect(screen.getByText(/in 2071-2100, compared with the 1976-2005 average/)).toBeTruthy();
+    expect(screen.getByText(/by 2071-2100, in each future you ticked, compared with the 1976-2005 average/)).toBeTruthy();
     expect(within(frost).getByText('31 days a year')).toBeTruthy();
     expect(within(frost).getByText('RCP8.5:')).toBeTruthy();
     expect(within(frost).getByText('6 days a year, 25 fewer than today')).toBeTruthy();
@@ -63,7 +63,7 @@ describe('ImpactsBlock', () => {
 
     expect(within(frost).getByText('22 days a year, 9 fewer than today')).toBeTruthy();
     expect(within(frost).queryByText('RCP8.5:')).toBeNull();
-    expect(screen.getByText(/in 2021-2050/)).toBeTruthy();
+    expect(screen.getByText(/by 2021-2050/)).toBeTruthy();
   });
 
   it('hides indicators missing from the response instead of showing 0', async () => {

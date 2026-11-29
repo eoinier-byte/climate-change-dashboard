@@ -8,17 +8,17 @@
 import { scaleQuantize } from 'd3-scale';
 import { SCENARIO_LABELS } from '../styles/scenarioColors';
 
-// Cooler to warmer (blue, pale yellow, red). 7 steps. Red here means "warmer", not a scenario:
-// the scenario colours (green, amber, red) are only used for scenarios.
-export const TEMPERATURE_RAMP = ['#4575b4', '#91bfdb', '#e0f3f8', '#ffffbf', '#fee090', '#fc8d59', '#d73027'];
+// Cooler to warmer (deep purple, magenta, orange, pale yellow). 7 steps. Warmer is brighter, so the hottest
+// counties glow on the dark page. Warm here means "warmer", not a scenario: the scenario colours are only for scenarios.
+export const TEMPERATURE_RAMP = ['#3a1c5c', '#6e2470', '#a8325e', '#da5440', '#f58a2c', '#f9c74f', '#fcf3a6'];
 
 // Drier to wetter (pale to dark purple). Purple, so it is never mistaken for the temperature colours
 export const PRECIPITATION_RAMP = ['#f2f0f7', '#dadaeb', '#bcbddc', '#9e9ac8', '#807dba', '#6a51a3', '#4a1486'];
 
 export const RAMPS = { temperature: TEMPERATURE_RAMP, precipitation: PRECIPITATION_RAMP };
 
-// A county with no value. The same pale grey as the plain outlines (MapView.jsx).
-export const NO_DATA_COLOUR = '#dfe6e2';
+// A county with no value: a dark grey-blue a little lighter than the page (MapView.jsx)
+export const NO_DATA_COLOUR = '#1b2e36';
 
 const VARIABLE_NAMES = { temperature: 'Average temperature', precipitation: 'Rainfall' };
 const SEASON_NAMES = {

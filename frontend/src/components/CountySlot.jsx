@@ -4,6 +4,7 @@
 // Props:
 //   name     - short id, used for the HTML id and data-slot, e.g. "stripes"
 //   title    - the section heading, e.g. "Warming stripes"
+//   icon     - the heading's icon, a name from Icon.jsx
 //   story    - the Jira story that will fill it, e.g. "CCD-374"
 //   children - the block itself (leave empty until it's built)
 //
@@ -11,7 +12,9 @@
 //   - in development (npm run dev) it shows a dashed box saying what will go there,
 //     so the team can see the layout
 //   - on the real site (npm run build) it shows nothing, so visitors never see "coming soon" boxes
-export default function CountySlot({ name, title, story, children }) {
+import SectionIcon from './SectionIcon';
+
+export default function CountySlot({ name, title, icon, story, children }) {
   const headingId = `${name}-heading`;
 
   if (!children) {
@@ -19,8 +22,11 @@ export default function CountySlot({ name, title, story, children }) {
     if (!import.meta.env.DEV) return null;
 
     return (
-      <section className="county-slot county-slot--empty" data-slot={name} aria-labelledby={headingId}>
-        <h2 id={headingId}>{title}</h2>
+      <section className="county-section county-slot county-slot--empty" data-slot={name} aria-labelledby={headingId}>
+        <h2 id={headingId}>
+          {icon && <SectionIcon name={icon} />}
+          {title}
+        </h2>
         <p>
           Reserved for {story}. Only shown while developing.
         </p>
@@ -29,8 +35,11 @@ export default function CountySlot({ name, title, story, children }) {
   }
 
   return (
-    <section className="county-slot" data-slot={name} aria-labelledby={headingId}>
-      <h2 id={headingId}>{title}</h2>
+    <section className="county-section county-slot" data-slot={name} aria-labelledby={headingId}>
+      <h2 id={headingId}>
+        {icon && <SectionIcon name={icon} />}
+        {title}
+      </h2>
       {children}
     </section>
   );

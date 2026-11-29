@@ -83,7 +83,7 @@ export default function ProfilePassword() {
         />
         <p className="auth-field__hint">You stay signed in here. Other devices are signed out.</p>
         <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'Saving…' : 'Change password'}
+          {busy ? 'Saving…' : 'Update password'}
         </button>
         {saved && <p role="status">Your password is changed.</p>}
       </form>

@@ -6,19 +6,47 @@
   right: var(--space-4);
   bottom: var(--space-4);
   z-index: 1100; /* above the Leaflet maps, which go up to 1000 */
-  padding: var(--space-3) var(--space-4);
-  border: none;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: var(--space-2) 1.25rem var(--space-2) var(--space-2);
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-raised);
+  color: var(--color-text);
   font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+  box-shadow: var(--shadow);
 }
 
 .chat-open:hover {
-  background: var(--color-primary-dark);
+  border-color: var(--color-primary);
+}
+
+/* Phones: an icon-only button in the sticky nav bar, so it never covers the page's text */
+@media (max-width: 48rem) {
+  .chat-open {
+    top: 0.625rem;
+    right: var(--space-3);
+    bottom: auto;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* Hidden from sight, still the button's name for screen readers */
+  .chat-open__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .chat-open:focus-visible,
@@ -39,14 +67,30 @@
 .chat-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  padding: 1.125rem 1.125rem 1rem 1.25rem;
   border-bottom: 1px solid var(--color-border);
+  background: radial-gradient(ellipse at 0% 0%, rgb(143 208 240 / 0.12), transparent 60%);
+}
+
+.chat-header__text {
+  flex: 1;
+  min-width: 0;
 }
 
 .chat-header h2 {
   margin: 0;
   font-size: 1.125rem;
+}
+
+.chat-header p {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.8125rem;
+}
+
+.chat-close:hover {
+  color: var(--color-text);
 }
 
 .chat-close {
@@ -80,20 +124,25 @@
 /* One message bubble. pre-wrap keeps the line breaks in the answer. */
 .chat-message {
   max-width: 85%;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 
 .chat-user {
   align-self: flex-end;
+  border-bottom-right-radius: 0.25rem;
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 
 .chat-assistant {
   align-self: flex-start;
-  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-bottom-left-radius: 0.25rem;
+  background: var(--color-raised);
   color: var(--color-text);
 }
 
@@ -111,7 +160,7 @@
 
 .chat-error {
   margin: 0 var(--space-4);
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .chat-form {
@@ -123,9 +172,11 @@
 
 .chat-form textarea {
   flex: 1;
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
   font: inherit;
   resize: none;
 }
@@ -178,8 +229,9 @@
 
 /* "Rainfall · RCP4.5 · 2021–2050" under an answer */
 .chat-meta {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
 /* The links to the site under an answer, drawn as small outlined buttons */
@@ -196,10 +248,10 @@
 .chat-links a {
   display: inline-block;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   color: var(--color-primary);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -218,4 +270,143 @@
 .chat-signin {
   margin: var(--space-1) var(--space-4) 0;
   font-size: 0.875rem;
+}
+
+/* Layout from design/Chat.dc.html */
+
+/* Boreas's answers have his badge beside them */
+.chat-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.chat-reply .chat-assistant {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chat-suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.chat-suggestions p {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chat-suggestions button {
+  padding: var(--space-2) 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-suggestions button:hover {
+  border-color: var(--color-primary);
+}
+
+.chat-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: var(--space-2);
+}
+
+.chat-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: chat-dot 1s ease-in-out infinite;
+}
+
+.chat-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.chat-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes chat-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-dots i {
+    animation: none;
+  }
+}
+
+/* Sources: under a dashed line at the end of the answer */
+.chat-reply .chat-sources {
+  margin-top: 0.625rem;
+  padding: 0.625rem 0 0;
+  border-top: 1px dashed var(--color-border);
+  list-style: none;
+  font-size: 0.75rem;
+}
+
+.chat-signin {
+  margin: var(--space-2) var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-raised);
+}
+
+/* The question box with the round send button inside it, and the hint and counter under it */
+.chat-form {
+  flex-direction: column;
+}
+
+.chat-form__box {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.875rem;
+  background: var(--color-bg);
+}
+
+.chat-form .chat-form__box textarea {
+  border: 0;
+  background: transparent;
+}
+
+.chat-form .chat-form__box button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.125rem;
+}
+
+.chat-form__hint {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
 }

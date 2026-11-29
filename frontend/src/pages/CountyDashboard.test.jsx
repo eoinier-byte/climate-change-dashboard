@@ -33,13 +33,6 @@ vi.mock('react-chartjs-2', () => ({
       data-lines={props.data.datasets.map((d) => d.label).join(',')}
     />
   ),
-  Bar: (props) => (
-    <div
-      data-testid="bar-chart"
-      aria-label={props['aria-label']}
-      data-lines={props.data.datasets.map((d) => d.label).join(',')}
-    />
-  ),
 }));
 
 // Shows the "?..." part of the current URL, so a test can check what the page wrote there
@@ -67,6 +60,12 @@ function renderCounty(slug = 'cork', search = '') {
   );
 }
 
+// The scenarios with a bar in one season of one set of season bars, e.g. "rcp26,rcp85"
+const seasonScenarios = () =>
+  screen
+    .getAllByRole('list', { name: 'Winter' })
+    .map((list) => [...list.querySelectorAll('li')].map((item) => item.dataset.scenario).join(','));
+
 describe('CountyDashboard', () => {
   // Start every test with fresh fakes that return Cork's data
   beforeEach(() => {
@@ -91,7 +90,7 @@ describe('CountyDashboard', () => {
   it('shows the AI-generated summary and asks for the highest ticked scenario (CCD-285)', async () => {
     renderCounty('cork', '?rcp=26,45');
     expect(await screen.findByText('Cork is projected to get warmer.', {}, { timeout: 5000 })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /AI-generated summary/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /AI summary/ })).toBeTruthy();
     expect(getCommentary).toHaveBeenCalledWith('cork', 'rcp45', expect.anything());
   });
 
@@ -99,7 +98,7 @@ describe('CountyDashboard', () => {
     getCommentary.mockRejectedValue(new Error('API error 503 for /agent/commentary/cork/rcp85/'));
     renderCounty('cork');
     expect(await screen.findByRole('heading', { name: 'Temperature' })).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole('heading', { name: /AI-generated summary/ })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /AI summary/ })).toBeNull());
   });
 
   it('shows the "What this means for you" impacts block for the county (CCD-375)', async () => {
@@ -117,18 +116,19 @@ describe('CountyDashboard', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
-  it('shows the "Choose a county" dropdown with the current county selected (CCD-159, CCD-166)', async () => {
+  it('shows the "Switch county" search box (CCD-159, CCD-166)', async () => {
     renderCounty('cork');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
-    expect(dropdown.value).toBe('cork');
+    const box = await screen.findByRole('combobox', { name: 'Switch county' });
+    expect(box.value).toBe('');
+    expect(screen.getByRole('heading', { level: 1, name: 'Cork' })).toBeTruthy();
   });
 
   it('loads the new county when another one is chosen', async () => {
     const user = userEvent.setup();
     renderCounty('cork');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
+    const box = await screen.findByRole('combobox', { name: 'Switch county' });
 
-    await user.selectOptions(dropdown, 'kerry');
+    await user.type(box, 'Kerry{Enter}');
 
     // The page asks the API for Kerry's data
     await vi.waitFor(() => expect(getCounty).toHaveBeenCalledWith('kerry'));
@@ -138,14 +138,14 @@ describe('CountyDashboard', () => {
   it('keeps the dropdown on screen while the new county loads, without reloading the county list', async () => {
     const user = userEvent.setup();
     renderCounty('cork');
-    const dropdown = await screen.findByRole('combobox', { name: 'Choose a county' });
+    const box = await screen.findByRole('combobox', { name: 'Switch county' });
 
     // Kerry's data never finishes loading in this test, so the page stays on "Loading…"
     getCounty.mockReturnValue(new Promise(() => {}));
-    await user.selectOptions(dropdown, 'kerry');
+    await user.type(box, 'Kerry{Enter}');
 
     expect(screen.getByRole('status').textContent).toBe('Loading county data…');
-    expect(screen.getByRole('combobox', { name: 'Choose a county' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Switch county' })).toBeTruthy();
     // The county list was downloaded once, not again for Kerry
     expect(getCounties).toHaveBeenCalledTimes(1);
   });
@@ -171,7 +171,7 @@ describe('CountyDashboard', () => {
     expect(screen.getByText('1,369 mm')).toBeTruthy();
   });
 
-  it('shows the annual and seasonal charts for temperature and rainfall, and the sea-level chart', async () => {
+  it('shows the yearly charts and season bars for temperature and rainfall, and the sea-level chart', async () => {
     renderCounty();
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
@@ -183,20 +183,22 @@ describe('CountyDashboard', () => {
     ]);
 
     // Seasonal temperature (CCD-157) comes first, in the Temperature section
-    const barCharts = screen.getAllByTestId('bar-chart').map((chart) => chart.getAttribute('aria-label'));
-    expect(barCharts).toEqual([
+    const seasons = screen.getAllByRole('group', { name: /^Change in .* by season/ });
+    expect(seasons.map((group) => group.getAttribute('aria-label'))).toEqual([
       'Change in temperature by season in Cork, 2071-2100 (°C)',
       'Change in precipitation by season in Cork, 2071-2100 (%)',
     ]);
+    expect(screen.getByRole('group', { name: 'Sea-level rise by 2100' })).toBeTruthy();
   });
 
   it('shows all three scenarios on every chart to start with (CCD-158, CCD-165)', async () => {
     renderCounty();
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    const charts = [...screen.getAllByTestId('line-chart'), ...screen.getAllByTestId('bar-chart')];
-    expect(charts).toHaveLength(5); // 3 line charts (incl. sea level) + 2 bar charts
+    const charts = screen.getAllByTestId('line-chart');
+    expect(charts).toHaveLength(3); // temperature, rainfall and sea level
     charts.forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP4.5,RCP8.5'));
+    expect(seasonScenarios()).toEqual(['rcp26,rcp45,rcp85', 'rcp26,rcp45,rcp85']);
   });
 
   it('hides a scenario on every chart when its box is unticked', async () => {
@@ -204,19 +206,19 @@ describe('CountyDashboard', () => {
     renderCounty();
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    await user.click(screen.getByRole('checkbox', { name: /^RCP4\.5/ }));
+    await user.click(screen.getByRole('checkbox', { name: /RCP4\.5/ }));
 
-    const charts = [...screen.getAllByTestId('line-chart'), ...screen.getAllByTestId('bar-chart')];
-    charts.forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    screen.getAllByTestId('line-chart').forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    expect(seasonScenarios()).toEqual(['rcp26,rcp85', 'rcp26,rcp85']);
   });
 
   it('restores the scenarios from the URL (CCD-406)', async () => {
     renderCounty('cork', '?rcp=26,85');
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    expect(screen.getByRole('checkbox', { name: /^RCP4\.5/ }).checked).toBe(false);
-    const charts = [...screen.getAllByTestId('line-chart'), ...screen.getAllByTestId('bar-chart')];
-    charts.forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    expect(screen.getByRole('checkbox', { name: /RCP4\.5/ }).checked).toBe(false);
+    screen.getAllByTestId('line-chart').forEach((chart) => expect(chart.getAttribute('data-lines')).toBe('RCP2.6,RCP8.5'));
+    expect(seasonScenarios()).toEqual(['rcp26,rcp85', 'rcp26,rcp85']);
   });
 
   it('writes the scenarios into the URL when a box is unticked (CCD-406)', async () => {
@@ -224,7 +226,7 @@ describe('CountyDashboard', () => {
     renderCounty('cork');
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    await user.click(screen.getByRole('checkbox', { name: /^RCP4\.5/ }));
+    await user.click(screen.getByRole('checkbox', { name: /RCP4\.5/ }));
 
     expect(screen.getByTestId('current-search').textContent).toBe('?rcp=26%2C85');
   });
@@ -234,16 +236,16 @@ describe('CountyDashboard', () => {
     renderCounty('cork');
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
 
-    // Default: end of century, so both seasonal charts are for 2071-2100
-    expect(screen.getByRole('radio', { name: 'End of century (2071-2100)' }).checked).toBe(true);
-    expect(screen.getAllByTestId('bar-chart')).toHaveLength(2);
+    // Default: end of century, so both sets of season bars are for 2071-2100
+    expect(screen.getByRole('radio', { name: '2071–2100' }).checked).toBe(true);
+    expect(screen.getAllByRole('group', { name: /by season .*2071-2100/ })).toHaveLength(2);
 
-    await user.click(screen.getByRole('radio', { name: 'Mid-century (2021-2050)' }));
+    await user.click(screen.getByRole('radio', { name: '2021–2050' }));
 
     expect(screen.getByTestId('current-search').textContent).toBe('?period=2021-2050');
     // The mock data only has seasonal rows for 2071-2100, so 2021-2050 shows the "no data" message.
     // That proves the charts now ask for the chosen period.
-    expect(screen.queryAllByTestId('bar-chart')).toHaveLength(0);
+    expect(screen.queryAllByRole('group', { name: /by season/ })).toHaveLength(0);
     expect(screen.getAllByText('No seasonal data is available for this selection.')).toHaveLength(2);
   });
 
@@ -253,15 +255,15 @@ describe('CountyDashboard', () => {
 
     const sections = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(sections).toEqual([
-      'AI-generated summary',
       "Today's climate (1976-2005 average)",
+      'AI summary',
+      'Climate twin',
       'Temperature',
       'Rainfall',
       'Sea level',
       'What this means for you',
       'Warming stripes',
-      'Climate analogue',
-      'Share or download',
+      'Share this view',
     ]);
   });
 
@@ -284,6 +286,8 @@ describe('CountyDashboard', () => {
     renderCounty();
     await screen.findByRole('heading', { level: 1, name: 'Cork' });
     expect(screen.getByRole('button', { name: 'Copy link to this view' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Share or export' }).getAttribute('href')).toBe('#share');
   });
 
   it('asks the API for the sea level of the county in the URL (CCD-407)', async () => {
@@ -314,6 +318,11 @@ describe('CountyDashboard', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('could not load the data');
+
+    // "Try again" asks the server once more
+    getProjections.mockResolvedValue(mockCorkRows);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cork' })).toBeTruthy();
   });
 
 

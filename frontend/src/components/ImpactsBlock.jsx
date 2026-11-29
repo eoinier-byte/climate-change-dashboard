@@ -12,9 +12,11 @@
 // It loads its own data, so if the impacts endpoint fails, the rest of the county page still works.
 import { useEffect, useState } from 'react';
 import ErrorMessage from './ErrorMessage';
+import Icon from './Icon';
 import Loading from './Loading';
 import { buildImpacts } from './impactsData';
 import { getImpacts } from '../services/api';
+import { SCENARIO_COLORS, SCENARIO_SHORT_NAMES } from '../styles/scenarioColors';
 import '../styles/impacts.css';
 
 export default function ImpactsBlock({ slug, scenarios, period, baselinePeriod }) {
@@ -60,28 +62,57 @@ export default function ImpactsBlock({ slug, scenarios, period, baselinePeriod }
     <div className="impacts">
       {/* Says which period and baseline the numbers are for (the scenario is on every line) */}
       <p className="impacts__intro">
-        What the projections mean day to day in {period}, compared with the {baselinePeriod} average.
+        Everyday measures by {period}, in each future you ticked, compared with the {baselinePeriod} average.
       </p>
 
       <div className="impacts__grid">
         {cards.map((card) => (
           <article key={card.code} className="impact-card" aria-labelledby={`impact-${card.code}`}>
+            <div className="impact-card__top">
+              <span className="impact-card__icon" style={{ color: card.tint }}>
+                <Icon name={card.icon} size={22} />
+              </span>
+              <span className="impact-card__unit">{card.unit}</span>
+            </div>
             <h3 id={`impact-${card.code}`} className="impact-card__title">
               {card.label}
             </h3>
-            <p className="impact-card__explain">{card.explain}</p>
-            <p className="impact-card__today">
-              <strong>Today:</strong> <span>{card.today}</span>
-            </p>
-            <ul className="impact-card__list">
+            {/* The bars are for the eye; screen readers get the full sentences, with their units */}
+            <ul className="impact-card__bars">
+              <li className="impact-card__bar impact-card__bar--today">
+                <span aria-hidden="true">
+                  <i className="impact-card__dot" />
+                  Today
+                </span>
+                <span className="impact-card__track" aria-hidden="true">
+                  <i style={{ width: `${card.todayBar.width}%` }} />
+                </span>
+                <span className="impact-card__value" aria-hidden="true">
+                  {card.todayBar.text}
+                </span>
+                <span className="impact-card__sr">
+                  Today: <span>{card.today}</span>
+                </span>
+              </li>
               {card.projections.map((line) => (
-                <li key={line.scenario} className={`impact-card__line impact-card__line--${line.scenario}`}>
-                  {/* The scenario name is written out, so colour is never the only cue */}
-                  <span className="impact-card__scenario">{line.scenarioLabel}:</span>{' '}
-                  <span>{line.text}</span>
+                <li key={line.scenario} className="impact-card__bar" style={{ '--c': SCENARIO_COLORS[line.scenario] }}>
+                  <span aria-hidden="true">
+                    <i className="impact-card__dot" />
+                    {SCENARIO_SHORT_NAMES[line.scenario]}
+                  </span>
+                  <span className="impact-card__track" aria-hidden="true">
+                    <i style={{ width: `${line.bar.width}%` }} />
+                  </span>
+                  <span className="impact-card__value" aria-hidden="true">
+                    {line.bar.text}
+                  </span>
+                  <span className="impact-card__sr">
+                    <span>{line.scenarioLabel}:</span> <span>{line.text}</span>
+                  </span>
                 </li>
               ))}
             </ul>
+            <p className="impact-card__explain">{card.explain}</p>
           </article>
         ))}
       </div>

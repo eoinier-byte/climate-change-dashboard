@@ -1,54 +1,86 @@
-// End-to-end test (CCD-235): the Compare section on the home page (Ronel's CompareExplorer, PR #70).
-// It runs in a real Chrome against the example data (VITE_USE_MOCKS=true, set in playwright.config.js),
-// which has Cork's projections for the baseline and every scenario at the end of the century.
+// End-to-end test (CCD-235): the Compare page at /compare (components/CompareCounties.jsx).
+// It runs in a real Chrome against the example data (VITE_USE_MOCKS=true, set in playwright.config.js).
+// There every county has Cork's projections, so any two counties warm by the same amount. Their warming
+// ranks come from the made-up map values, which do differ: Cork is 23rd of 26 and Dublin 21st.
 import { expect, test } from '@playwright/test';
 
-test.describe('the Compare section', () => {
-  test('opens on Cork, compared with the baseline, with a chart point for each season', async ({ page }) => {
+const END = 'by the end of the century';
+
+// The cells of one table row (County A, County B, A − B), found by its exact heading,
+// so "Warming" does not also match "Warming rank"
+const cells = (page, measure) =>
+  page
+    .getByRole('row')
+    .filter({ has: page.getByRole('rowheader', { name: measure, exact: true }) })
+    .getByRole('cell');
+
+const columnHeadings = (page) => page.getByRole('table').getByRole('columnheader');
+const county = (page, letter) => page.getByRole('combobox', { name: `County ${letter}` });
+
+// The two lines of bars for one scenario in "Warming in each future"
+const bars = (page, scenario) => page.getByRole('group', { name: scenario, exact: true }).getByRole('listitem');
+
+test.describe('the Compare page', () => {
+  test('opens on Cork and Dublin, with the summary sentence and every row of the table', async ({ page }) => {
+    // The banner on the home page is a link to the Compare page
     await page.goto('/');
+    await page.getByRole('region', { name: 'Compare' }).getByRole('link', { name: 'Compare', exact: true }).click();
+    await expect(page).toHaveURL(/\/compare$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Compare counties' })).toBeVisible();
 
-    // The Compare section is a region of the home page, named by its "Compare" heading
-    const compare = page.getByRole('region', { name: 'Compare' });
-    await expect(compare).toBeVisible();
+    await expect(county(page, 'A')).toHaveValue('cork');
+    await expect(county(page, 'B')).toHaveValue('dublin');
+    await expect(page.getByText(`Cork and Dublin warm by the same amount ${END}, if nothing is done.`)).toBeVisible();
 
-    // The headline sentence compares Cork with the 1976-2005 baseline
-    await expect(compare.getByText(/In Cork, .* warmer on average than Baseline 1976–2005/)).toBeVisible();
-    // The highlight tiles are filled in
-    await expect(compare.getByText('Warmest season')).toBeVisible();
-    // Each season of each thing compared is a point on the scatterplot, named with its values
-    await expect(compare.getByRole('button', { name: /^Summer, RCP8\.5, 2071–2100:/ })).toBeVisible();
+    await expect(columnHeadings(page)).toHaveText(['Measure', 'Cork', 'Dublin', 'A − B']);
+    await expect(page.getByRole('table').getByRole('rowheader')).toHaveText([
+      'Temperature',
+      'Warming',
+      'Rainfall',
+      'Rain change',
+      'Warming rank',
+    ]);
+    await expect(cells(page, 'Temperature')).toHaveText(['12.5 °C', '12.5 °C', '+0.00 °C']);
+    await expect(cells(page, 'Warming')).toHaveText(['+2.71 °C', '+2.71 °C', '+0.00 °C']);
+    await expect(cells(page, 'Rainfall')).toHaveText(['1,478 mm', '1,478 mm', '+0 mm']);
+    await expect(cells(page, 'Rain change')).toHaveText(['+8.0%', '+8.0%', '+0.0 pts']);
+    await expect(cells(page, 'Warming rank')).toHaveText(['23 of 26', '21 of 26', '2 lower']);
   });
 
-  test('unticking a scenario removes it from the charts and writes the choice to the address', async ({ page }) => {
-    await page.goto('/');
-    const compare = page.getByRole('region', { name: 'Compare' });
-    await expect(compare.getByText('Warmest season')).toBeVisible();
+  test('the swap button swaps the counties in the summary, the table and the address', async ({ page }) => {
+    await page.goto('/compare');
+    await expect(cells(page, 'Warming rank')).toHaveText(['23 of 26', '21 of 26', '2 lower']);
 
-        // Untick "RCP8.5 · end" (the high-emissions scenario at the end of the century).
-    // The tick box only changes once the page has written the choice to the address, a moment
-    // after the click, so click it and then wait for it to show as unticked.
-    const rcp85End = compare.getByRole('checkbox', { name: 'RCP8.5 · end' });
-    await rcp85End.click();
-    await expect(rcp85End).not.toBeChecked();
+    await page.getByRole('button', { name: 'Swap counties' }).click();
 
-    // Its points are gone, the others are still there
-    await expect(compare.getByRole('button', { name: /^Summer, RCP8\.5, 2071–2100:/ })).toHaveCount(0);
-    await expect(compare.getByRole('button', { name: /^Summer, RCP4\.5, 2071–2100:/ })).toBeVisible();
-    // The choice is kept in the address (the Compare section's settings start with "cmp_"),
-    // so a shared link opens the same comparison
-    await expect(page).toHaveURL(/cmp_/);
+    await expect(page).toHaveURL(/\/compare\?county=dublin&county2=cork$/);
+    await expect(county(page, 'A')).toHaveValue('dublin');
+    await expect(county(page, 'B')).toHaveValue('cork');
+    await expect(page.getByText(`Dublin and Cork warm by the same amount ${END}, if nothing is done.`)).toBeVisible();
+    await expect(columnHeadings(page)).toHaveText(['Measure', 'Dublin', 'Cork', 'A − B']);
+    await expect(cells(page, 'Warming rank')).toHaveText(['21 of 26', '23 of 26', '2 higher']);
   });
 
-  test('shows every number in a table', async ({ page }) => {
-    await page.goto('/');
-    const compare = page.getByRole('region', { name: 'Compare' });
-    await expect(compare.getByText('Warmest season')).toBeVisible();
+  // The page has no tick boxes: one scenario is picked for the summary and table, and the bars show all three
+  test('picking another scenario updates the summary, the table, the marked bars and the address', async ({ page }) => {
+    await page.goto('/compare');
+    const scenarios = page.getByRole('group', { name: 'Scenario', exact: true });
+    await expect(page.getByRole('heading', { name: 'Warming in each future' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'RCP8.5', exact: true })).toHaveClass(/is-current/);
 
-    // The table is folded away under "Show the numbers in a table"
-    await compare.getByText('Show the numbers in a table').click();
+    await scenarios.getByRole('button', { name: 'RCP2.6' }).click();
 
-    const table = compare.getByRole('table', { name: /Temperature and rainfall by season/ });
-    await expect(table).toBeVisible();
-    await expect(table.getByRole('row', { name: /RCP8\.5, 2071–2100 Winter/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/compare\?rcp=26$/);
+    await expect(scenarios.getByRole('button', { name: 'RCP2.6' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(scenarios.getByRole('button', { name: 'RCP8.5' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText(`Cork and Dublin warm by the same amount ${END}, if the world cuts emissions.`)).toBeVisible();
+    await expect(cells(page, 'Warming')).toHaveText(['+0.73 °C', '+0.73 °C', '+0.00 °C']);
+
+    // The mark moves to the picked scenario, and every scenario keeps its bars
+    await expect(page.getByRole('group', { name: 'RCP2.6', exact: true })).toHaveClass(/is-current/);
+    await expect(page.getByRole('group', { name: 'RCP8.5', exact: true })).not.toHaveClass(/is-current/);
+    await expect(bars(page, 'RCP2.6')).toHaveText(['Cork: +0.73°', 'Dublin: +0.73°']);
+    await expect(bars(page, 'RCP4.5')).toHaveText(['Cork: +1.47°', 'Dublin: +1.47°']);
+    await expect(bars(page, 'RCP8.5')).toHaveText(['Cork: +2.71°', 'Dublin: +2.71°']);
   });
 });

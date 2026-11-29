@@ -65,7 +65,7 @@ function contrast(hexA, hexB) {
 
 describe('scenario colour contrast', () => {
   // The chart background (--color-bg) and the panel background (--color-surface)
-  const backgrounds = { white: '#ffffff', surface: '#f3f5f4' };
+  const backgrounds = { bg: '#0a1216', surface: '#0f1a1f' };
 
   Object.entries(SCENARIO_COLORS).forEach(([scenario, colour]) => {
     Object.entries(backgrounds).forEach(([name, background]) => {

@@ -1,6 +1,6 @@
 // Tests for the county outlines drawn as SVG (home page maps).
 import { describe, expect, it } from 'vitest';
-import { buildShapes, COUNTY_SHAPES, COUNTY_VIEW_BOX } from './countyShapes';
+import { buildShapes, COUNTY_SHAPES, COUNTY_VIEW_BOX, shapeViewBox } from './countyShapes';
 
 describe('buildShapes', () => {
   const square = (lon, lat, size = 1) => [
@@ -69,5 +69,11 @@ describe('the 26 counties of Ireland', () => {
     const [x, y, width, height] = COUNTY_VIEW_BOX.split(' ').map(Number);
     expect([x, y]).toEqual([0, 0]);
     expect(height).toBeGreaterThan(width);
+  });
+});
+
+describe('shapeViewBox', () => {
+  it('frames just the points of one path', () => {
+    expect(shapeViewBox('M2 3L10 3L10 8.5Z')).toBe('2 3 8 5.5');
   });
 });

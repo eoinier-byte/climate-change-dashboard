@@ -39,6 +39,7 @@ describe('ResetPassword page', () => {
     api.checkResetLink.mockRejectedValue(apiError(null));
     renderPage();
     expect(await screen.findByRole('heading', { level: 1, name: 'We could not check your link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 
   it('checks the passwords before sending', async () => {
