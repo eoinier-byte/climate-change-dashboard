@@ -169,6 +169,7 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 FLOOD_DIR = BASE_DIR / 'static' / 'flood'
+FONT_DIR = BASE_DIR / 'static' / 'fonts'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

@@ -1,7 +1,6 @@
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
-from pathlib import Path
 from xml.sax.saxutils import escape
 
 from django.conf import settings
@@ -20,7 +19,6 @@ from climate.models import DataSource
 from climate.serializers import ClimateSeriesSerializer, SeaLevelSeriesSerializer
 from common.enums import Scenario, Season, Unit, Variable
 
-FONT_DIR = Path(__file__).resolve().parent / 'fonts'
 FONTS = {
     'Inter': 'Inter-Regular.ttf',
     'Inter-SemiBold': 'Inter-SemiBold.ttf',
@@ -28,7 +26,7 @@ FONTS = {
     'JetBrainsMono': 'JetBrainsMono-Medium.ttf',
 }
 for font_name, file_name in FONTS.items():
-    pdfmetrics.registerFont(TTFont(font_name, FONT_DIR / file_name))
+    pdfmetrics.registerFont(TTFont(font_name, settings.FONT_DIR / file_name))
 pdfmetrics.registerFontFamily(
     'Inter', normal='Inter', bold='Inter-SemiBold', italic='Inter', boldItalic='Inter-SemiBold'
 )
