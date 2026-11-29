@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { COUNTIES } from '../data/counties';
 import { countyPath } from '../routes';
+import Icon from './Icon';
 import { WARM_GRADIENT } from './warmRamp';
 
 // 1.552 -> "+1.55°" (with a proper minus sign for a fall)
@@ -32,7 +33,9 @@ export default function CountyRanking({ warming, caption }) {
     <section className="ranking" aria-labelledby="list-title">
       <div className="ranking__head">
         <div>
-          <h2 id="list-title">All 26 counties</h2>
+          <h2 id="list-title">
+            <Icon name="rank" size={30} /> All 26 counties
+          </h2>
           <p>{caption} Bars run from the least to the most warming county.</p>
         </div>
         <div className="ranking__sort" role="group" aria-label="Sort">
@@ -65,6 +68,7 @@ export default function CountyRanking({ warming, caption }) {
                   )}
                 </span>
                 <span className="ranking__value">{value === undefined ? '–' : formatWarming(value)}</span>
+                <Icon name="arrow" size={16} strokeWidth={2} className="ranking__arrow" />
               </Link>
             </li>
           );

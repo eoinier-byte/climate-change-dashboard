@@ -64,7 +64,9 @@
 
 .site-nav__links a {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: var(--space-2) 0.875rem;
   border-radius: var(--radius);
   color: var(--color-text-muted);

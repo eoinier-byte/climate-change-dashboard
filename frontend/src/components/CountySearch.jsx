@@ -2,9 +2,10 @@ import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { COUNTIES, findCounty } from '../data/counties';
 import { countyPath } from '../routes';
+import Icon from './Icon';
 import '../styles/county-search.css';
 
-// Type or pick a county, then press Go (or Enter) to open its dashboard.
+// Type or pick a county, then press Open (or Enter) to open its dashboard.
 export default function CountySearch() {
   const inputId = useId();
   const listId = useId();
@@ -30,6 +31,7 @@ export default function CountySearch() {
         Find a county
       </label>
       <div className="county-search__row">
+        <Icon name="search" size={20} />
         <input
           id={inputId}
           className="county-search__input"
@@ -51,7 +53,7 @@ export default function CountySearch() {
           ))}
         </datalist>
         <button type="submit" className="btn">
-          Go
+          Open <Icon name="arrow" size={16} strokeWidth={2} />
         </button>
       </div>
       {error && (

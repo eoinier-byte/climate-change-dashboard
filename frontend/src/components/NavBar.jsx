@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ROUTES } from '../routes';
+import Icon from './Icon';
 import LogoMark from './LogoMark';
 import '../styles/nav.css';
 
 // Paths come from routes.js. A signed-in user sees "Account" (ROUTES.profile) and a Log out button
 // instead of "Login" (CCD-326).
 const NAV_ITEMS = [
-  { label: 'Map', to: ROUTES.home, end: true },
-  { label: 'Flooding', to: ROUTES.seaLevel },
-  { label: 'About', to: ROUTES.about },
+  { label: 'Map', icon: 'map', to: ROUTES.home, end: true },
+  { label: 'Flooding', icon: 'flooding', to: ROUTES.seaLevel },
+  { label: 'About', icon: 'about', to: ROUTES.about },
 ];
 
 export default function NavBar() {
@@ -18,7 +19,7 @@ export default function NavBar() {
   const close = () => setOpen(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const items = [...NAV_ITEMS, user ? { label: 'Account', to: ROUTES.profile } : { label: 'Login', to: ROUTES.login }];
+  const items = [...NAV_ITEMS, user ? { label: 'Account', icon: 'account', to: ROUTES.profile } : { label: 'Login', icon: 'account', to: ROUTES.login }];
 
   // If signing out fails (for example the connection dropped), the user stays signed in and nothing changes
   const logOut = async () => {
@@ -58,9 +59,10 @@ export default function NavBar() {
           Menu
         </button>
         <ul id="site-nav-links" className="site-nav__links" data-open={open}>
-          {items.map(({ label, to, end }) => (
+          {items.map(({ label, icon, to, end }) => (
             <li key={to}>
               <NavLink to={to} end={end} onClick={close}>
+                <Icon name={icon} />
                 {label}
               </NavLink>
             </li>

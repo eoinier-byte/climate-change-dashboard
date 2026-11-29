@@ -9,6 +9,7 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import CompareExplorer from './CompareExplorer';
+import Icon from './Icon';
 import '../styles/compare.css';
 
 // A native <dialog>: the browser keeps the keyboard inside it, closes it on Escape, and puts the focus
@@ -75,7 +76,7 @@ export default function CompareSection({ prefix }) {
         <p>Season by season: temperature and rainfall.</p>
       </div>
       <button type="button" className="btn" aria-haspopup="dialog" onClick={openCompare}>
-        Compare
+        Compare <Icon name="arrow" size={16} strokeWidth={2} />
       </button>
       {open && <CompareDialog prefix={prefix} onClose={closeCompare} />}
     </section>

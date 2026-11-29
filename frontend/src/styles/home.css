@@ -1,25 +1,135 @@
-/* Home page (CCD-134): hero, map area and county grid. Colours come from theme.css. */
+/* Home page (CCD-134): hero and county grid, from design/Home.dc.html. Colours come from theme.css. */
 .home {
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 72.5rem; /* the design's 1160px wrap */
 }
 
 .hero {
-  padding: var(--space-8) var(--space-6);
-  background: linear-gradient(120deg, var(--color-surface), var(--color-raised));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: min(calc(100vh - 4rem), 65rem);
+  padding: 1.5rem 0 6rem;
+  text-align: center;
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 1.875rem;
+  margin: 0;
+  padding: 0 0.875rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero__badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
 }
 
 .hero h1 {
-  font-size: clamp(2rem, 4vw + 0.5rem, 3rem);
-  color: var(--color-text);
+  max-width: 62.5rem;
+  margin: 1.125rem 0 0;
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.hero__underlined {
+  position: relative;
+  display: inline-block;
+}
+
+.hero__underlined svg {
+  position: absolute;
+  bottom: -18px;
+  left: 0;
+  width: 100%;
+  height: 20px;
+}
+
+.hero__underlined path:nth-child(1) {
+  stroke: var(--color-primary);
+}
+
+.hero__underlined path:nth-child(2) {
+  stroke: var(--color-rcp45);
+}
+
+.hero__underlined path:nth-child(3) {
+  stroke: var(--color-rcp85);
 }
 
 .hero__intro {
-  max-width: 40rem;
-  font-size: 1.125rem;
+  max-width: 38.75rem;
+  margin: 1.75rem 0 1.5rem;
+  font-size: 1.0625rem;
   color: var(--color-text-muted);
+}
+
+.hero .county-search {
+  width: 100%;
+  max-width: 37.5rem;
+}
+
+.hero__popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-faint);
+}
+
+.hero__popular button {
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero__popular button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.hero__cue {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.hero__cue:hover {
+  color: var(--color-text);
 }
 
 .map-area__canvas {
@@ -31,7 +141,7 @@
 
 /* "All 26 counties": two columns of numbered rows (design/Home.dc.html) */
 .ranking {
-  margin-top: var(--space-8);
+  margin-top: 6rem;
 }
 
 .ranking__head {
@@ -41,6 +151,16 @@
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-4);
+}
+
+.ranking__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.ranking__head h2 svg {
+  color: var(--color-primary);
 }
 
 .ranking__head h2,
@@ -89,7 +209,7 @@
 
 .ranking__rows a {
   display: grid;
-  grid-template-columns: 1.875rem minmax(0, 7rem) minmax(0, 1fr) 4rem;
+  grid-template-columns: 1.875rem minmax(0, 7rem) minmax(0, 1fr) 4rem 1rem;
   align-items: center;
   gap: 0.875rem;
   height: 3rem;
@@ -102,6 +222,17 @@
 .ranking__rows a:hover {
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+/* The row's arrow shows on hover and keyboard focus */
+.ranking__arrow {
+  color: var(--color-primary);
+  opacity: 0;
+}
+
+.ranking__rows a:hover .ranking__arrow,
+.ranking__rows a:focus-visible .ranking__arrow {
+  opacity: 1;
 }
 
 .ranking__number,
@@ -141,8 +272,8 @@
   }
 }
 
-@media (max-width: 30rem) {
-  .hero {
-    padding: var(--space-6) var(--space-4);
+@media (max-width: 45rem) {
+  .hero h1 {
+    font-size: 2.375rem;
   }
 }
