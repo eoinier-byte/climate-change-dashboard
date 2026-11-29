@@ -32,7 +32,16 @@ Run every command from the repository root.
 cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
 ```
 
-**2. Set your own database password.** Open `.env` and replace `change-me` in `POSTGRES_PASSWORD=` with a password of your choice. Do this **before** the first start: PostgreSQL only reads the password when it creates the database (see "Changed the password after the first start" below).
+**2. Set your own database passwords.** Open `.env` and set:
+
+| Variable | Value |
+|---|---|
+| `DB_OWNER_PASSWORD` | a password for the owner role (`DB_OWNER`) |
+| `APP_DB_PASSWORD` | a different password for the app role (`APP_DB_USER`) |
+| `DB_USER` | the same value as `APP_DB_USER` |
+| `DB_PASSWORD` | the same value as `APP_DB_PASSWORD` |
+
+Use letters and digits. Do this **before** the first start: the roles and passwords are only created when the database is new (see "Changed the password after the first start" below). `DB_NAME`, `DB_HOST` and `DB_PORT` can stay as they are in `.env.example`.
 
 **3. Start the database:**
 
@@ -50,7 +59,7 @@ The first run downloads the `postgres:16` image (about 150 MB). Expected output 
 **4. Wait until it accepts connections:**
 
 ```bash
-docker compose exec db pg_isready -U ccd -d ccd
+docker compose exec db pg_isready -U climate_owner -d climate
 ```
 
 Expected: `/var/run/postgresql:5432 - accepting connections`. If it prints `no response`, wait a few seconds and run it again. The first start takes longer while the database is created.
@@ -58,7 +67,7 @@ Expected: `/var/run/postgresql:5432 - accepting connections`. If it prints `no r
 **5. Check the version:**
 
 ```bash
-docker compose exec db psql -U ccd -d ccd -c "SELECT version();"
+docker compose exec db psql -U climate_owner -d climate -c "SELECT version();"
 ```
 
 Expected (the minor version may differ):
@@ -70,73 +79,50 @@ Expected (the minor version may differ):
 (1 row)
 ```
 
-`-U ccd -d ccd` are the defaults from `.env`. If you changed `POSTGRES_USER` or `POSTGRES_DB`, use your values.
+`climate_owner` and `climate` are the `DB_OWNER` and `DB_NAME` values in `.env.example`. If you changed them, use your values.
 
-`POSTGRES_*` in `.env` is the container admin. The app connects with the separate `DB_*` values (see "Connecting from Python" below).
+**6. Run the migrations as the owner** (see below for why). You need the backend's requirements installed (`pip install -r backend/requirements.txt`, in a virtual environment). Values set in the shell win over `.env`, so override `DB_USER` and `DB_PASSWORD` for this one command:
+
+```bash
+# The brackets run this in a subshell, so the owner login is gone afterwards
+(set -a; . ./.env; set +a; cd backend && DB_USER="$DB_OWNER" DB_PASSWORD="$DB_OWNER_PASSWORD" python manage.py migrate)
+```
+
+```powershell
+# Windows PowerShell: type the DB_OWNER and DB_OWNER_PASSWORD values from .env
+$env:DB_USER="climate_owner"; $env:DB_PASSWORD="<DB_OWNER_PASSWORD>"
+python backend/manage.py migrate
+Remove-Item Env:DB_USER, Env:DB_PASSWORD
+```
+
+Run this again whenever there are new migrations.
 
 ## App role and development database
 
-The app doesn't use the admin user `ccd`. [`db/create_dev.sql`](../db/create_dev.sql) creates:
+[`docker-compose.yml`](../docker-compose.yml) reads `DB_NAME`, `DB_OWNER`, `DB_OWNER_PASSWORD`, `APP_DB_USER` and `APP_DB_PASSWORD` from `.env` (names and example values: [`.env.example`](../.env.example)). On the first start, the postgres image creates the database `DB_NAME` with `DB_OWNER` as `POSTGRES_USER`. Then [`deploy/postgres-init/01-app-role.sh`](../deploy/postgres-init/01-app-role.sh), the same script production uses, creates the limited role.
 
-| Object | Settings | Why |
+| Role | Can do | Used for |
 |---|---|---|
-| Role `climate_app` | `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE` | Django only needs to log in and manage its own tables |
-| Database `climate_dev` | `OWNER climate_app` | Since PostgreSQL 15, only the database owner can create tables in the `public` schema. Owning the database is what lets Django migrations run |
-| `CONNECT` on `climate_dev` | revoked from `PUBLIC`, granted to `climate_app` | Other roles can't connect to the app database |
-| `CONNECT` on `ccd` | revoked from `PUBLIC` | `climate_app` can't connect to the admin database |
+| `DB_OWNER` (`climate_owner`) | Everything: it is the container's superuser and owns the tables | Migrations (and other tasks that need more than reading and writing rows) |
+| `APP_DB_USER` (`climate_app`) | Connect, read and write rows (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) and use ID sequences. It **cannot** create, change or drop tables | Django and Celery, day to day |
 
-The script is safe to re-run. It never drops anything. On every run, it resets the role's settings and password, the database owner and the `CONNECT` rights.
+Django and `db/check_connection.py` connect with `DB_USER` / `DB_PASSWORD`, so set those to the `APP_DB_USER` / `APP_DB_PASSWORD` values. The Celery `worker` service gets the app role from `docker-compose.yml`.
 
-**1. Choose the app password and keep it in a shell variable.** It is passed to psql as a variable, so it never appears in the SQL file or on screen.
+Some commands need the owner too. Override `DB_USER` / `DB_PASSWORD` for them as in step 6:
 
-```bash
-read -rs -p "climate_app password: " DB_PASSWORD; echo
-```
+- `python manage.py migrate`
+- `python manage.py test`: it creates a test database, which the app role isn't allowed to do
+- loading data (`loaddata`, `load_data`, `compute_analogues`), as in production ([deployment.md](deployment.md) §3): `loaddata` resets ID sequences, which the app role isn't allowed to do
 
-```powershell
-# Windows PowerShell
-$DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'climate_app password')).Password
-```
+The init script runs **only when the database volume is new**. If your `pgdata` volume was created before this setup, the roles are not added to it: back up anything you need, then reset it (see "Stop, restart and reset").
 
-**2. Run the script** with the database running (step 3 above). It goes in through stdin, so `docker-compose.yml` doesn't change:
+**Check it.** With the database running, the app role can't create a table:
 
 ```bash
-docker compose exec -T db psql -U ccd -d postgres -v ON_ERROR_STOP=1 -v app_password="$DB_PASSWORD" < db/create_dev.sql
+docker compose exec db psql -U climate_app -d climate -c "CREATE TABLE t(x int);"
 ```
 
-```powershell
-# Windows PowerShell
-Get-Content db/create_dev.sql | docker compose exec -T db psql -U ccd -d postgres -v ON_ERROR_STOP=1 -v app_password="$DB_PASSWORD"
-```
-
-Expected output, first run:
-
-```
-CREATE ROLE
-ALTER ROLE
-CREATE DATABASE
-ALTER DATABASE
-REVOKE
-GRANT
-REVOKE
-climate_app and climate_dev are ready.
-```
-
-On later runs, the `CREATE ROLE` and `CREATE DATABASE` lines are missing, because both already exist. If `app_password` is missing or empty, the script stops with `ERROR: ...` before it changes anything.
-
-**3. Check it.** `climate_app` can create a table in `climate_dev`:
-
-```bash
-docker compose exec -e PGPASSWORD="$DB_PASSWORD" db psql -h 127.0.0.1 -U climate_app -d climate_dev -c "CREATE TABLE t(x int); DROP TABLE t;"
-```
-
-Expected: `CREATE TABLE` then `DROP TABLE`. The same role can't connect to `ccd`:
-
-```bash
-docker compose exec -e PGPASSWORD="$DB_PASSWORD" db psql -h 127.0.0.1 -U climate_app -d ccd -c "SELECT 1;"
-```
-
-Expected: `FATAL:  permission denied for database "ccd"` and `DETAIL:  User does not have CONNECT privilege.`
+Expected: `ERROR:  permission denied for schema public`. If you get `role "climate_app" does not exist`, the init script didn't run (check `docker compose logs db`).
 
 ## Staging database
 

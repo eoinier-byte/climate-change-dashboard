@@ -74,11 +74,15 @@ Done on 27 Nov 2026. Repeat these steps only to build a new server.
 1. A pull request is merged into `main`.
 2. The **CI** workflow runs on `main` (see [ci-cd.md](ci-cd.md)).
 3. When CI succeeds, the **Deploy** workflow ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)) starts. It connects to the server over SSH with the deploy key and runs:
-   - `git pull origin main`
-   - `docker compose -f docker-compose.prod.yml up -d --build` (rebuilds only what changed and restarts it)
-   - `migrate --noinput` as the owner
-   - `docker image prune -f` (removes old images so the disk doesn't fill)
+   1. `git pull origin main`
+   2. Generate `.env.runtime`: a copy of `.env` without the `DB_OWNER` and `DB_OWNER_PASSWORD` lines
+   3. `docker compose -f docker-compose.prod.yml build`
+   4. `migrate --noinput` as `DB_OWNER`, using the freshly built image, **before** anything restarts
+   5. `docker compose -f docker-compose.prod.yml up -d` (only now restarts everything)
+   6. `docker image prune -f` (removes old images so the disk doesn't fill)
 4. If CI fails, Deploy does not run, and the live site stays on the last good version.
+
+**Why this order:** the old containers keep serving traffic on the old schema until the migration succeeds; if it fails, the script stops before restarting them. `backend` and `worker` read `.env.runtime`, which keeps the owner credentials out of those containers.
 
 Deploy by hand without a merge: GitHub → **Actions** → **Deploy** → **Run workflow**.
 
